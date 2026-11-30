@@ -1,11 +1,5 @@
 import { getAccessStatus, type WorkshopInstance } from './workshop-access';
 
-/** Where a terminal command sends the visitor, plus the line printed on the way out. */
-export interface TerminalRoute {
-  path: string;
-  note: string;
-}
-
 export interface WorkshopShortcutInstance extends WorkshopInstance {
   event?: string;
   token?: string;
@@ -99,22 +93,4 @@ export function resolveWorkshopShortcut(
   const match = workshopShortcuts(instances, now)[keyword.trim().toLowerCase()];
   if (!match || match.token === keyword) return null;
   return match.token;
-}
-
-/**
- * Undocumented hero-terminal commands: a room types its conference and lands on
- * its own materials. Keyword URLs only — access tokens stay server-side.
- */
-export function terminalWorkshopRoutes(
-  instances: WorkshopShortcutInstance[],
-  now = new Date()
-): Record<string, TerminalRoute> {
-  const routes: Record<string, TerminalRoute> = {};
-  for (const [keyword, { event }] of Object.entries(workshopShortcuts(instances, now))) {
-    routes[keyword] = {
-      path: `/workshops/attend/${keyword}`,
-      note: `opening ${event} workshop materials…`,
-    };
-  }
-  return routes;
 }

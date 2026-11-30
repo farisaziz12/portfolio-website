@@ -1,6 +1,6 @@
 # apps/web — the website
 
-Astro 5 site with React islands, served on Vercel. This README is the
+Astro 7 site with React islands, served on Vercel. This README is the
 architecture map; the deeper guides live next to the code:
 
 | Topic | Where |
@@ -66,10 +66,8 @@ src/
 │   ├── v3/           # DS v3 kit (SkewHero, PosterCard, PraiseCard, InvitePanel, FilterPills, …)
 │   ├── design/       # legacy primitives still used by /admin
 │   ├── <area>/       # page sections: home, speaking, talks, events, workshops, invite, press, writing, community, about, impact, services
-│   ├── islands/      # React (forms, filters, terminal, palette, toggle)
-│   ├── services/     # ServiceOfferCard
-│   ├── shared/       # SEO, utils
-│   └── social/       # SocialWall
+│   ├── islands/      # React (forms, workshop attend/admin, palette, theme toggle)
+│   └── shared/       # SEO
 ├── emails/           # React Email templates (see CLAUDE.md)
 ├── layouts/          # BaseLayout (head, theme, global scripts)
 ├── lib/

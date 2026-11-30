@@ -4,5 +4,3 @@ dist
 .vercel
 pnpm-lock.yaml
 *.min.js
-apps/web/content
-src

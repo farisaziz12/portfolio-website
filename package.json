@@ -6,15 +6,14 @@
   "scripts": {
     "dev": "pnpm run --parallel -r dev",
     "build": "pnpm run -r build",
-    "lint": "eslint . && pnpm --filter web lint:ui && pnpm --filter web lint:conventions && pnpm --filter web lint:voice",
+    "lint": "eslint . && pnpm --filter web lint:ui && pnpm --filter web lint:conventions && pnpm --filter web lint:voice && pnpm --filter web lint:docs",
     "typecheck": "pnpm run -r typecheck",
     "studio": "pnpm --filter studio dev",
     "web": "pnpm --filter web dev",
     "slides": "pnpm --filter slides run slides",
-    "migrate": "node --env-file=.env --import tsx scripts/migrate-content.ts",
-    "remove-duplicates": "tsx --env-file=.env scripts/remove-duplicates.ts",
     "test:migrate": "tsx --test scripts/migrate-v3/transform.test.ts",
     "test": "pnpm --filter web test && pnpm test:migrate && pnpm --filter slides test",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test",
     "voice:cms": "pnpm --filter web voice:cms",
     "knip": "knip"
   },

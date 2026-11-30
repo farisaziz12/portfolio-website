@@ -8,14 +8,12 @@ This file is the always-on map. Do **not** copy long guides into chat — open t
 
 | Piece | Where | Notes |
 |---|---|---|
-| Astro 5 + React islands | `apps/web` | Vercel. Homepage is ISR (`prerender = false`); everything else is prerendered. |
+| Astro 7 + React islands | `apps/web` | Vercel. Homepage is ISR (`prerender = false`); everything else is prerendered. |
 | Sanity v3 | `apps/studio` | Content model V3 (editions → sessions with roles). All GROQ lives in the loaders in `apps/web/src/lib/sanity/v3/`. Vocabulary: `packages/shared/src/content-model.ts`. |
 | Design System v3 | `apps/web/src/styles/tokens.css`, `ds.css`, `components/v3/` | "Panels & Bands": Figtree, yellow accent, skewed bands. Rules: `docs/ui-rules.md`. Guardrails: `apps/web/scripts/ui-guardrails.mjs`. |
 | Resend + React Email | `apps/web/src/emails`, `apps/web/src/pages/api` | No `mailto:` on the site. Spec: `apps/web/CLAUDE.md`. |
 | PostHog (EU) | `apps/web/src/components/posthog.astro`, `apps/web/src/lib/analytics.ts` | Inventory: `docs/measurement.md`. |
 | Slidev decks | `apps/slides` (decks, CLI, tests), theme in `apps/slides/packages/slidev-theme-faris` | Vue, not React. Published builds land in `apps/web/public/slides/<slug>/`. Rules: `apps/slides/AGENTS.md`. |
-
-Ignore `/src` at the repo root — leftover Next.js, not part of the build.
 
 ## Commands
 
@@ -31,6 +29,7 @@ pnpm slides dev <talk>       # edit a deck (apps/slides/decks/<talk>/slides.md)
 pnpm slides review <talk>    # typecheck, build, screenshot every slide/click state
 pnpm slides publish <talk> [--slug <url-slug>]   # checked build → apps/web/public/slides/<slug>/
                              # add --edition <name> for decks/<talk>/slides.<name>.md (conference cuts)
+pnpm verify       # everything CI needs before a PR: lint + typecheck + test
 pnpm lint         # ESLint + UI guardrails + file-size/convention ratchet
 pnpm --filter web lint:ui
 pnpm --filter web lint:conventions
@@ -42,13 +41,26 @@ pnpm --filter web check:stats   # sessions/countries agree everywhere (live Sani
 
 The site must still render without Sanity/Resend/PostHog credentials (empty states / hardcoded proof fallbacks). Missing env is not a crash.
 
+## Where to change things
+
+| To change | Edit |
+|---|---|
+| Header, sub-nav, drawer or footer links | `apps/web/src/lib/nav.ts` |
+| A page's layout | `apps/web/src/pages/<route>.astro`, sections in `apps/web/src/components/<area>/` |
+| What an agent reads for that page | the sibling `<route>.md.ts`, and the index in `apps/web/src/pages/llms.txt.ts` |
+| Copy, bios, talks, events, quotes | Sanity, not code (defaults: `apps/web/src/lib/sanity/v3/defaults.ts`) |
+| Which Sanity fields a page gets | the loader in `apps/web/src/lib/sanity/v3/` |
+| Colours, type, spacing | `apps/web/src/styles/tokens.css`, then `ds.css` |
+| Redirects, caching | `apps/web/astro.config.mjs` |
+| Social cards | `apps/web/src/pages/og/[...slug].png.ts` |
+
 ## Canonical docs (read, don't duplicate)
 
 | When | Open |
 |---|---|
 | Architecture, islands, ViewTransitions, conventions | `apps/web/README.md` |
 | Email / Resend / no-mailto | `apps/web/CLAUDE.md` |
-| Tokens, a11y, no emojis, component checklist | `docs/ui-rules.md` (tokens in `global.css` win if they disagree) |
+| Tokens, a11y, no emojis, component checklist | `docs/ui-rules.md` (`tokens.css` wins if they disagree) |
 | Content model, talk vs event, editing recipes | `docs/sanity-guide.md` |
 | Migrating / cleaning content with the Sanity MCP | `docs/sanity-mcp-prompts.md` |
 | Writing or reviewing any copy (voice, AI tells) | `docs/voice.md` · skill `voice-copy` |

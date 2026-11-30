@@ -5,7 +5,6 @@
   "workspaces": {
     ".": {
       "entry": ["scripts/**/*.ts", ".cursor/hooks/*.mjs"],
-      "ignore": ["src/**"],
       "ignoreDependencies": ["prettier", "astro-eslint-parser"]
     },
     "apps/web": {
