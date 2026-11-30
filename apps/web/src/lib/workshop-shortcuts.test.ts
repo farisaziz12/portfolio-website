@@ -3,7 +3,6 @@ import { describe, it } from 'node:test'
 import {
   resolveWorkshopShortcut,
   shortcutKeywords,
-  terminalWorkshopRoutes,
   workshopShortcuts,
   type WorkshopShortcutInstance,
 } from './workshop-shortcuts.ts'
@@ -109,21 +108,5 @@ describe('resolveWorkshopShortcut', () => {
   it('never resolves a keyword to itself', () => {
     const selfNamed: WorkshopShortcutInstance = { ...alicante, token: 'alicante' }
     assert.equal(resolveWorkshopShortcut('alicante', [selfNamed], duringAccess), null)
-  })
-})
-
-describe('terminalWorkshopRoutes', () => {
-  it('routes the keyword URL, not the access token', () => {
-    assert.deepEqual(terminalWorkshopRoutes([alicante], duringAccess), {
-      alicante: {
-        path: '/workshops/attend/alicante',
-        note: 'opening React Alicante 2026 workshop materials…',
-      },
-    })
-  })
-
-  it('exposes no token to the client', () => {
-    const serialized = JSON.stringify(terminalWorkshopRoutes([alicante], duringAccess))
-    assert.equal(serialized.includes('react-alicante-2026-9241'), false)
   })
 })

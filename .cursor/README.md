@@ -15,10 +15,6 @@ This directory is the Cursor-specific layer. Portable instructions live in `/AGE
 
 Human product docs stay in `docs/` and `apps/web/CLAUDE.md`. Rules **point** at them; they do not copy them.
 
-## Why it is split this way
-
-Cursor's own guidance: keep always-on rules lean, put procedures in skills, and use MCP instead of restating dashboards. We had a strong `apps/web/CLAUDE.md` + `docs/*` set and **no** AGENTS.md, rules, skills, MCP config, or PR template — agents were rediscovering the repo every session and shipping PRs with no visual proof.
-
 ## MCP auth
 
 After clone, open **Customize → MCP** and authenticate each server (OAuth). Tokens never go in git. Cloud Agents inherit team/user MCP unless this environment restricts them (`mcpServerAllowlist` is intentionally unset).

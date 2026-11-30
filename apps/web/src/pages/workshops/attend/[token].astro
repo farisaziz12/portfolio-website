@@ -42,7 +42,7 @@ const { token } = Astro.params;
 const instance = await sanityFetch<WorkshopInstanceData | null>(workshopAttendQuery, { token }).catch(() => null);
 
 if (!instance) {
-  // A conference keyword (`/workshops/attend/alicante`, the hero-terminal easter egg)
+  // A conference keyword (`/workshops/attend/alicante`)
   // resolves to the live session's token here, so the token never ships to the client.
   const instances = await sanityFetch<WorkshopShortcutInstance[]>(allWorkshopInstancesQuery).catch(
     () => []
