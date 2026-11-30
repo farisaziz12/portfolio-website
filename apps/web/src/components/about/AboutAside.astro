@@ -22,9 +22,9 @@ const elsewhere = [
 
 const record = [
   { label: 'Projects', href: '/projects' },
-  { label: 'Impact', href: '/impact' },
+  { label: 'Track record', href: '/impact' },
   { label: 'Gallery', href: '/gallery' },
-  { label: 'Appreciation', href: '/appreciation' },
+  { label: 'What people say', href: '/appreciation' },
 ];
 ---
 
@@ -58,8 +58,8 @@ const record = [
     </dl>
   </section>
 
-  <nav class="ds-card aside__box aside__record" aria-labelledby="track-record">
-    <h2 id="track-record" class="aside__kicker">Track record</h2>
+  <nav class="ds-card aside__box aside__record" aria-labelledby="more-about">
+    <h2 id="more-about" class="aside__kicker">More about me</h2>
     <p class="aside__links">
       {record.map((l, i) => (
         <>
@@ -68,7 +68,6 @@ const record = [
         </>
       ))}
     </p>
-    <p class="aside__note">What I've built, what it changed, the photos, and what people said about it.</p>
   </nav>
 
 </aside>
@@ -85,5 +84,4 @@ const record = [
   .aside__links { margin: 0; font-weight: 800; font-size: 16px; line-height: 1.3; }
   .aside__links a { color: rgb(var(--text)); text-decoration: none; display: inline-block; padding-block: 4px; }
   .aside__links a:hover { color: rgb(var(--accent-text)); }
-  .aside__note { margin: 0; font-size: 13px; line-height: 1.45; color: rgb(var(--text-muted)); }
 </style>

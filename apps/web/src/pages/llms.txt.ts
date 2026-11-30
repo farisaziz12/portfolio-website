@@ -33,7 +33,7 @@ ${settings.nowLine}. Based in ${profile.travelBase}. Invitations: ${SITE}/invite
 
 - [Speaking overview](${SITE}/speaking.md): topics, formats, stats, how to book
 - [Talk catalogue](${SITE}/talks.md): every bookable talk with premise, audience, lengths, recordings and delivery history
-- [Schedule](${SITE}/events.md): upcoming appearances and the archive, with my role at each event (spoke / workshop / hosted / attended)
+- [Events](${SITE}/events.md): upcoming appearances and the archive, with my role at each event (spoke / workshop / hosted / attended)
 - [Workshops](${SITE}/workshops.md): hands-on formats, agendas and prerequisites
 - [Invite me](${SITE}/invite.md): what to send, good to know, availability by month
 - [Press kit](${SITE}/press-kit.md): bios in three lengths, pronunciation, photos with credits and crops, rider
@@ -48,6 +48,8 @@ ${settings.nowLine}. Based in ${profile.travelBase}. Invitations: ${SITE}/invite
 - [About](${SITE}/about.md): story and facts
 - [Track record](${SITE}/impact.md): dated and defined numbers, career timeline
 - [What people say](${SITE}/appreciation.md): quotes with sources
+- [Projects](${SITE}/projects.md): things I've built
+- [Gallery](${SITE}/gallery.md): event photos with credits
 
 ## Work together
 

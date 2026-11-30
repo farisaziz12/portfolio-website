@@ -98,7 +98,6 @@ export const MENTORSHIP_COPY = {
     title: 'Goal, budget, cadence.',
     body: "Three fields. I take on a few people at a time and say so honestly when I'm full.",
   },
-  praiseNote: 'Only mentoring and careers quotes here. Speaking praise stays on Speaking.',
 };
 
 /** The CFP metric ("436 talk proposals") if the community has one approved. */

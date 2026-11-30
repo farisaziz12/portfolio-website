@@ -57,7 +57,7 @@ export async function getStaticPaths() {
       markLabel: 'sessions',
     },
     talks: { kicker: 'Speaking · Talk catalogue', title: `${stats.catalogueTalks} talks you can book.`, meta: 'Premise, audience, length and a recording where one exists.', mark: String(stats.catalogueTalks) },
-    events: { kicker: 'Speaking · Schedule', title: 'My upcoming events, and all the past ones.', meta: `${stats.upcoming} upcoming · ${stats.countries} countries`, mark: String(stats.countries), markLabel: 'countries' },
+    events: { kicker: 'Speaking · Events', title: 'My upcoming events, and all the past ones.', meta: `${stats.upcoming} upcoming · ${stats.countries} countries`, mark: String(stats.countries), markLabel: 'countries' },
     workshops: { kicker: 'Speaking · Workshops', title: range ? `Hands-on, ${range}.` : 'Hands-on, and you keep the repo.', meta: 'You keep the repo and the resources after.' },
     invite: { kicker: 'Invite me', title: 'What did you have in mind?', meta: `Conferences, meetups, podcasts, workshops, panels. I reply within ${profile.replyTime}.` },
     'press-kit': { kicker: 'Speaking · Press kit', title: 'Bios, photos and everything else for your event.', meta: 'Bios, photos and the speaker rider.' },

@@ -25,7 +25,7 @@ const kind = (p: CommunityPillar) => (p.kicker ?? '').toLowerCase();
       return (
         <li class="cpil__item">
           {p.kicker && <p class="ds-kicker">{p.kicker}</p>}
-          {p.title && <h3 class="cpil__title">{p.title}</h3>}
+          {p.title && <h2 class="cpil__title">{p.title}</h2>}
           <p class="cpil__body">
             {kind(p) === 'host' && hostLine && <>{hostLine}. </>}
             {p.body}

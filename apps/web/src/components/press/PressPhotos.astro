@@ -47,7 +47,7 @@ const { photos } = Astro.props;
                 decoding="async"
                 data-photo-img
               />
-              <span class="photo__tag">{p.tag}</span>
+              {p.tag !== p.label && <span class="photo__tag">{p.tag}</span>}
             </span>
             <span class="photo__label">{p.label}{p.credit && <span class="photo__credit"> · Photo: {p.credit}</span>}</span>
             <span class="photo__crops" role="group" aria-label={`Crop for ${p.label}`} data-photo-crops hidden>

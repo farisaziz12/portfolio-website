@@ -76,6 +76,7 @@ const where = [e.title, eventPlace(e, { venue: true })].filter(Boolean).join(' Â
   }
   @media (max-width: 520px) {
     /* A shallower lean on phones so the text keeps its width. */
+    .nos { overflow: clip; overflow-clip-margin: var(--gutter); }
     .nos__band { inset: 0 -2%; transform: skewX(-6deg); }
     .nos__inner { padding: 28px 24px 30px 30px; }
     .nos__day { font-size: 72px; }
