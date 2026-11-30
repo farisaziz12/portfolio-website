@@ -36,7 +36,7 @@ const linkedin = socials.find((s) => s.label === 'LinkedIn');
 const explore = [
   { label: 'Talks', href: '/talks', body: 'Premises, recordings, and delivery history' },
   { label: 'About', href: '/about', body: 'The longer story, in my own words' },
-  { label: 'Schedule', href: '/events', body: 'Where I am next, and where I have been' },
+  { label: 'Events', href: '/events', body: 'Where I am next, and where I have been' },
   { label: 'Press kit', href: '/press-kit', body: 'Bios, photos, and the rider' },
 ];
 
@@ -134,7 +134,7 @@ const description =
       <h2 id="about-h" class="connect__h2">Who I am</h2>
       <p class="connect__blurb">{blurb}</p>
       {proof && <p class="connect__proof">{proof}</p>}
-      <a href="/about" class="ds-link ds-link--sm" data-track="connect_about">Read the longer story</a>
+      <a href="/about" class="ds-link ds-link--sm connect__more" data-track="connect_about">Read the longer story</a>
     </section>
 
     <section class="connect__explore" aria-labelledby="explore-h">
@@ -277,6 +277,7 @@ const description =
     color: rgb(var(--text-faint));
   }
 
+  .connect__more { align-self: flex-start; }
   .connect__about { display: flex; flex-direction: column; gap: 10px; }
   .connect__blurb {
     margin: 0;

@@ -12,6 +12,10 @@ const photos = profile.photos
   .map((p, i) => pressPhotoView(p, i))
   .filter((p): p is PressPhotoView => Boolean(p));
 
+// Rows that share a label ("Setup") print it once.
+const riderGroups = [...new Set(profile.rider.map((r) => r.label))].map(
+  (label) => [label, profile.rider.filter((r) => r.label === label).map((r) => r.body)] as const,
+);
 const links = [
   { kind: 'site', url: 'https://faziz-dev.com' },
   ...(['linkedin', 'bluesky', 'twitter'] as const)
@@ -69,10 +73,10 @@ const links = [
       <section class="ds-card press__box" aria-labelledby="rider-h" id="rider">
         <h2 id="rider-h" class="press__label">Rider</h2>
         <dl class="ds-dl press__dl press__dl--rider">
-          {profile.rider.map((r) => (
+          {riderGroups.map(([label, bodies]) => (
             <div class="press__ri">
-              <dt>{r.label}</dt>
-              <dd>{r.body}</dd>
+              <dt>{label}</dt>
+              {bodies.map((body) => <dd>{body}</dd>)}
             </div>
           ))}
         </dl>
@@ -103,10 +107,11 @@ const links = [
 
   /* Below the photos: rider and sprites side by side. */
   .press__bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
-  .press__dl--rider { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px 20px; }
+  .press__dl--rider { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 20px; }
   .press__ri { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .press__ri dt { font-size: 12.5px; color: rgb(var(--text-faint)); }
   .press__ri dd { margin: 0; }
+  .press__ri dd + dd { margin-top: 8px; }
 
   @media (max-width: 960px) {
     .press__top { grid-template-columns: minmax(0, 1fr); gap: 32px; }

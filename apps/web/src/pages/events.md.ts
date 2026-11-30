@@ -39,7 +39,7 @@ export const GET: APIRoute = async () => {
     .join('\n');
 
   const body = [
-    `# Schedule: upcoming and past events · Faris Aziz`,
+    `# Events: upcoming and past events · Faris Aziz`,
     ``,
     `> Upcoming events first, then the archive. Each event lists my role there: speaking, running a workshop, hosting or attending. Invite me: ${SITE}/invite`,
     ``,

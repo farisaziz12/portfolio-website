@@ -39,6 +39,8 @@ export const PRIMARY_NAV: NavSection[] = [
       { label: 'Story', href: '/about' },
       { label: 'Track record', href: '/impact' },
       { label: 'What people say', href: '/appreciation' },
+      { label: 'Projects', href: '/projects' },
+      { label: 'Gallery', href: '/gallery' },
     ],
   },
   {
@@ -48,7 +50,6 @@ export const PRIMARY_NAV: NavSection[] = [
     children: [
       { label: 'All services', href: '/services' },
       { label: 'Mentorship', href: '/mentorship' },
-      { label: 'Speaking & workshops', href: '/speaking' },
       { label: 'Contact', href: '/contact' },
     ],
   },
@@ -58,7 +59,7 @@ export const INVITE_CTA: NavLink = { label: 'Invite me', href: '/invite' };
 
 export const FOOTER_PRIMARY: NavLink[] = [
   { label: 'Speaking', href: '/speaking' },
-  { label: 'Schedule', href: '/events' },
+  { label: 'Events', href: '/events' },
   { label: 'Talks', href: '/talks' },
   { label: 'Workshops', href: '/workshops' },
   { label: 'Articles & podcasts', href: '/blog' },

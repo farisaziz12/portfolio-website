@@ -122,7 +122,6 @@ const schema = [
             <div class="ds-grid-2">
               {quotes.map((p) => <PraiseCard praise={p} variant="stripe" full class="praise__card" />)}
             </div>
-            <p class="ds-meta praise__note">{C.praiseNote}</p>
           </section>
         )}
 
@@ -172,7 +171,6 @@ const schema = [
   .mbody :global(.praise__head) { margin-bottom: 0; }
   .praise :global(.praise__card) { height: 100%; padding: 22px; }
   .praise :global(.pq-stripe__quote) { font-size: 15.5px; line-height: 1.5; }
-  .praise__note { margin: 0; }
 
   @media (max-width: 1040px) {
     .mgrid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: 'head' 'aside' 'body'; }
