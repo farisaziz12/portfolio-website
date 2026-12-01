@@ -13,7 +13,7 @@ import TalkVersions from '../../components/talks/TalkVersions.astro';
 import FoldText from '../../components/v3/FoldText.astro';
 import { getCatalogueTalks, getPraiseFor, getProfile, getTalks, getWriting, type TalkWithHistory } from '../../lib/sanity/v3';
 import { breadcrumbs, talkSchema } from '../../lib/seo';
-import { currentVersionOf, eventShortName, talkStatus } from '../../lib/talks';
+import { currentVersionOf, eventShortName, talkStatus, type TalkStatus } from '../../lib/talks';
 
 export async function getStaticPaths() {
   const talks = await getTalks();
@@ -34,13 +34,14 @@ const [all, catalogue, praise, writing, profile] = await Promise.all([
 ]);
 
 const status = talkStatus(talk);
-const retired = status !== 'current';
+const retired = status === 'earlier' || status === 'retired';
 // The version that replaced this one, if this is an earlier version.
 const current = currentVersionOf(talk, all);
 const podcasts = writing.filter((w) => w.format === 'podcast' && w.relatedTalk?._id === talk._id).slice(0, 2);
 const related = talk.relatedTalks
   .map((r) => catalogue.find((c) => c._id === r._id))
   .filter((r): r is TalkWithHistory => Boolean(r));
+const STATUS_LABEL: Partial<Record<TalkStatus, string>> = { upcoming: 'Coming up', earlier: 'Earlier version', retired: 'Retired' };
 const premise = talk.abstract || talk.summary;
 const quotes = praise.slice(0, 2);
 
@@ -64,7 +65,7 @@ const description = (talk.seo?.metaDescription || talk.summary || `A talk by Far
   ]}
 >
   <div class="ds-wrap tpage">
-    <TalkHero talk={talk} retired={retired} retiredLabel={status === 'earlier' ? 'Earlier version' : 'Retired'} />
+    <TalkHero talk={talk} statusLabel={STATUS_LABEL[status]} />
 
     <div class="tpage__grid">
       <div class="tpage__main">
@@ -125,7 +126,7 @@ const description = (talk.seo?.metaDescription || talk.summary || `A talk by Far
         ))}
       </div>
 
-      <TalkAside talk={talk} retired={retired} setupFallback={profile.rider[0]?.body} podcasts={podcasts} related={related} />
+      <TalkAside talk={talk} status={status} current={current?.isBookable ? current : undefined} setupFallback={profile.rider[0]?.body} podcasts={podcasts} related={related} />
     </div>
   </div>
 </BaseLayout>

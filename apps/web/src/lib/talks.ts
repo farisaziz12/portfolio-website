@@ -109,8 +109,14 @@ export function isRetired(t: TalkWithHistory, catalogue: TalkWithHistory[]): boo
   return !catalogue.some((c) => c._id === t._id);
 }
 
-/** current = listed and bookable · earlier = an older version of a talk that moved on · retired = no longer booked. */
-export function talkStatus(t: Pick<TalkWithHistory, 'isCurrent' | 'isBookable'>): 'current' | 'earlier' | 'retired' {
+/**
+ * current = listed and bookable · upcoming = not bookable, but already on a programme ·
+ * earlier = an older version of a talk that moved on · retired = no longer booked.
+ */
+export type TalkStatus = 'current' | 'upcoming' | 'earlier' | 'retired';
+
+export function talkStatus(t: Pick<TalkWithHistory, 'isCurrent' | 'isBookable' | 'nextDelivery'>): TalkStatus {
+  if (t.nextDelivery && !(t.isCurrent && t.isBookable)) return 'upcoming';
   if (!t.isCurrent) return 'earlier';
   return t.isBookable ? 'current' : 'retired';
 }

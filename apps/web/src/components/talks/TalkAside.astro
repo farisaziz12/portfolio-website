@@ -1,23 +1,27 @@
 ---
 /**
- * Talk detail sidebar: "Book this talk" (or a retired note), "Heard as a
+ * Talk detail sidebar: "Book this talk" (or the next date, or a retired note), "Heard as a
  * podcast" (writing items that reference this talk) and "Pairs well with".
  */
-import { monthYear, writingAction, type TalkWithHistory, type WritingItem } from '../../lib/sanity/v3';
-import { inviteHref, lengthLabel, pillarTitle } from '../../lib/talks';
+import { fullDate, monthYear, writingAction, type TalkWithHistory, type WritingItem } from '../../lib/sanity/v3';
+import { inviteHref, lengthLabel, pillarTitle, type TalkStatus } from '../../lib/talks';
 import Icon from '../v3/Icon.astro';
 
 interface Props {
   talk: TalkWithHistory;
-  retired: boolean;
+  status: TalkStatus;
+  /** The bookable version that replaced this one. */
+  current?: Pick<TalkWithHistory, 'slug' | 'title'>;
   /** Setup line when the talk has none (first rider item). */
   setupFallback?: string;
   podcasts: WritingItem[];
   /** Related talks resolved against the catalogue (bookable only). */
   related: TalkWithHistory[];
 }
-const { talk: t, retired, setupFallback, podcasts, related } = Astro.props;
+const { talk: t, status, current, setupFallback, podcasts, related } = Astro.props;
 
+const next = status === 'upcoming' ? t.nextDelivery?.event : undefined;
+const retired = status === 'earlier' || status === 'retired';
 const w = t.alsoAsWorkshop;
 const rows = [
   { k: 'Length', v: lengthLabel(t) },
@@ -27,7 +31,21 @@ const rows = [
 ---
 
 <aside class="tside" aria-label="About booking this talk">
-  {retired ? (
+  {next ? (
+    <div class="ds-card tside__box">
+      <h2 class="ds-kicker">Next time I give it</h2>
+      <p class="tside__title">{next.title}</p>
+      <p class="tside__text">{[fullDate(next.date), next.location.isOnline ? 'Online' : next.location.city].filter(Boolean).join(' · ')}</p>
+      <a href={`/events/${next.slug}`} class="ds-btn ds-btn--yellow ds-btn--block" data-track="talk-next-event">See the event</a>
+      <a href={`/events/${next.slug}.ics`} class="ds-link ds-link--sm tside__ics" data-track="talk-next-ics">Add to calendar</a>
+      {current && (
+        <p class="tside__text tside__book">
+          Want this one at your event? Book the version I offer now:{' '}
+          <a href={`/talks/${current.slug}`} class="ds-textlink" data-track="talk-next-current">{current.title}</a>
+        </p>
+      )}
+    </div>
+  ) : retired ? (
     <div class="ds-card tside__box">
       <h2 class="ds-kicker">Retired</h2>
       <p class="tside__text">This version is no longer on offer. The current catalogue includes these ideas, updated for today's stack.</p>
@@ -81,6 +99,9 @@ const rows = [
   .tside__dl dt { color: rgb(var(--text-faint)); }
   .tside__dl dd { margin: 0; color: rgb(var(--text)); }
   .tside__text { margin: 0; font-size: 14px; line-height: 1.5; color: rgb(var(--text-muted)); }
+  .tside__title, .tside__text { margin: 0; }
+  .tside__ics { align-self: flex-start; }
+  .tside__book { padding-top: 14px; border-top: 1px solid rgb(var(--hairline)); }
   .tside__link { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; }
   .tside__title { font-weight: 800; font-size: 16px; line-height: 1.25; color: rgb(var(--text)); }
   .tside__meta { font-size: 13px; color: rgb(var(--text-muted)); }

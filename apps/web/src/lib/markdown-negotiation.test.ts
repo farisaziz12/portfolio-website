@@ -105,6 +105,11 @@ describe('withMarkdownNegotiation', () => {
     assert.deepEqual([r.dest, r.status], ['/404.md', 404]);
   });
 
+  it('serves the HTML 404 page at /404, so it never reaches the on-demand handler', () => {
+    const r = route(routes, '/404', HTML);
+    assert.deepEqual([r.dest, r.status], ['/404.html', 404]);
+  });
+
   it('serves /404.md as a 404, never a 200', () => {
     assert.equal(route(routes, '/404.md', HTML).status, 404);
   });
@@ -114,6 +119,16 @@ describe('withMarkdownNegotiation', () => {
     assert.equal(route(routes, '/consulting', MD).status, 301);
     assert.equal(route(routes, '/llms.txt', MD).dest, '/llms.txt');
     assert.equal(route(routes, '/api/contact', MD).dest, '_render');
+  });
+
+  it('keeps workshop short paths working with a trailing slash', () => {
+    const out = withMarkdownNegotiation(
+      [{ handle: 'filesystem' }, { src: '^/([^/]+?)$', dest: '_render' }, { src: '^/.*$', dest: '/404.html', status: 404 }],
+      [],
+    );
+    const short = out.find((r) => r.dest === '_render');
+    assert.ok(new RegExp(short?.src ?? '').test('/survive/'));
+    assert.ok(!new RegExp(short?.src ?? '').test('/nope/deeper'));
   });
 
   it('is idempotent', () => {
