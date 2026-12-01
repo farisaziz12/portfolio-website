@@ -1,6 +1,6 @@
 ---
 // Home page is server-rendered + ISR-cached at the edge so the "Next up" strip
-// stays fresh without a redeploy. Revalidates every hour (configured in astro.config.mjs).
+// stays fresh without a redeploy. Revalidates every 12 hours (configured in astro.config.mjs).
 export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';

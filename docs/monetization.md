@@ -1,6 +1,6 @@
 # Monetization strategy — turning the brand into a funnel
 
-*July 2026. Companion to `docs/brutal-audit.md`. Benchmarks are directional
+*July 2026. Benchmarks are directional
 (public interviews/launch posts), not audited figures.*
 
 The asset base: Staff-level payments + React credibility, 86+ talks in 20
@@ -22,7 +22,7 @@ let the site route every "wow" to the right-priced door.**
   calendar already frame this professionally — add a "budget" field prompt
   to invite conversations, not the form (keep friction low).
 - **Consulting day-rate anchor.** Enter the drafted offers (architecture
-  review, advisory retainer) from `SANITY_SERVICES_CONTENT.md`. Anchor high:
+  review, advisory retainer). Anchor high:
   a fixed-price **Architecture/Payments Review at CHF 6–9k** (2 weeks,
   written report + roadmap call) converts better than an hourly rate and is
   repeatable. Retainers (2 days/month) create the recurring base.

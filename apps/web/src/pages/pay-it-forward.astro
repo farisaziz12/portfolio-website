@@ -196,8 +196,9 @@ const description = `${C.lede} Careers, getting visible, public speaking, meetup
   .pif-card__bring strong { color: rgb(var(--text-muted)); font-weight: 700; }
   .pif-card__cta { display: inline-flex; align-items: center; gap: 6px; padding-top: 8px; font-size: 13.5px; font-weight: 800; transition: color 0.15s; }
 
-  .pif-split { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 32px 56px; align-items: center; padding: 24px 0 64px; }
-  .pif-split__side { display: flex; flex-direction: column; gap: 28px; }
+  /* Full width: in a narrow column Cal.com stacks its layout to about 1,500px. */
+  .pif-split { display: grid; gap: 32px; padding: 24px 0 64px; }
+  .pif-split__side { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 28px 56px; align-items: center; }
   .pif-isnt { padding: 28px; border-radius: var(--radius-card); background: rgb(var(--panel)); color: rgb(var(--panel-text)); }
   .pif-isnt__title { font-size: 28px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; }
   .pif-isnt__body { margin: 12px 0 0; font-size: 16px; line-height: 1.55; color: rgb(var(--panel-muted)); }
@@ -227,7 +228,7 @@ const description = `${C.lede} Careers, getting visible, public speaking, meetup
   @media (max-width: 900px) {
     .pif-hero { grid-template-columns: 1fr; padding: 40px 0 48px; }
     .pif-ticket { max-width: 420px; }
-    .pif-split { grid-template-columns: 1fr; }
+    .pif-split__side { grid-template-columns: 1fr; }
     .pif-cal, .pif-cal__fallback { min-height: 0; }
   }
   @media (max-width: 720px) {

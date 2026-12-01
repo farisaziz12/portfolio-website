@@ -53,7 +53,7 @@ export const GET: APIRoute = async () => {
     `## On this site`,
     ``,
     `- Talks: ${SITE}/talks`,
-    `- Schedule: ${SITE}/events`,
+    `- Events: ${SITE}/events`,
     `- Press kit: ${SITE}/press-kit`,
     `- Mentorship: ${SITE}/mentorship`,
   ]

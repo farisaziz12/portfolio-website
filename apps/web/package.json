@@ -7,11 +7,12 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "lint": "eslint . && node scripts/ui-guardrails.mjs && node scripts/conventions.mjs --self-test && node scripts/conventions.mjs && tsx scripts/voice.ts",
+    "lint": "eslint . && node scripts/ui-guardrails.mjs && node scripts/conventions.mjs --self-test && node scripts/conventions.mjs && tsx scripts/voice.ts && node scripts/doc-paths.mjs",
     "typecheck": "astro check",
     "test": "tsx --test $(find src -name '*.test.ts' | sort)",
     "lint:ui": "node scripts/ui-guardrails.mjs",
     "lint:conventions": "node scripts/conventions.mjs --self-test && node scripts/conventions.mjs",
+    "lint:docs": "node scripts/doc-paths.mjs",
     "lint:voice": "tsx scripts/voice.ts",
     "voice:cms": "tsx scripts/voice.ts --cms",
     "check:stats": "tsx scripts/check-stats.ts"

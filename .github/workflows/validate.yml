@@ -8,6 +8,9 @@ on:
       - 'apps/web/**'
       - 'apps/slides/**'
       - 'packages/**'
+      - 'docs/**'
+      - '.cursor/**'
+      - '*.md'
       - 'pnpm-lock.yaml'
       - 'package.json'
       - 'pnpm-workspace.yaml'
@@ -31,7 +34,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Lint (ESLint + UI guardrails + conventions)
+      - name: Lint (ESLint + UI guardrails + conventions + doc paths)
         run: pnpm lint
 
       - name: Unit tests (loaders, migration, view helpers, slides)

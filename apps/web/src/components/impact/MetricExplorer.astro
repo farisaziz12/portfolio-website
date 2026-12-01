@@ -31,9 +31,9 @@ function slug(s: string) {
 }
 ---
 
-<div class="mex" data-filter-root id="all-figures">
+<details class="mex" data-filter-root id="all-figures">
+  <summary class="mex__summary"><h3 class="mex__title">All <span data-filter-shown>{metrics.length}</span> figures</h3></summary>
   <div class="mex__head">
-    <h3 class="mex__title">All <span data-filter-shown>{metrics.length}</span> figures</h3>
     {areaOptions.length > 1 && <FilterPills name="area" label="Area" options={areaOptions} allCount={metrics.length} />}
     {companyOptions.length > 1 && <FilterPills name="company" label="Where" options={companyOptions} />}
   </div>
@@ -64,11 +64,27 @@ function slug(s: string) {
     <p>No figures for that combination.</p>
     <button type="button" class="ds-btn ds-btn--outline ds-btn--sm" data-filter-reset>Show everything</button>
   </div>
-</div>
+</details>
+
+<script>
+  // The list starts closed. A link to it, or to a filtered view, opens it.
+  function openIfLinked() {
+    const list = document.querySelector<HTMLDetailsElement>('#all-figures');
+    const q = new URL(location.href).searchParams;
+    if (list && (location.hash === '#all-figures' || q.has('area') || q.has('company'))) list.open = true;
+  }
+  openIfLinked();
+  document.addEventListener('astro:page-load', openIfLinked);
+</script>
 
 <style>
-  .mex { display: flex; flex-direction: column; gap: 18px; margin-top: 40px; }
-  .mex__head { display: flex; flex-direction: column; gap: 12px; }
+  .mex { margin-top: 28px; border-block: 1px solid rgb(var(--hairline)); }
+  .mex__summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; cursor: pointer; list-style: none; }
+  .mex__summary::-webkit-details-marker { display: none; }
+  .mex__summary::after { content: '+'; font-size: 22px; font-weight: 700; color: rgb(var(--accent-text)); }
+  .mex[open] > .mex__summary::after { content: '\2212'; }
+  .mex__summary:hover .mex__title { color: rgb(var(--text)); }
+  .mex__head { display: flex; flex-direction: column; gap: 12px; margin: 8px 0 18px; }
   .mex__title { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgb(var(--accent-text)); }
   .mex__list { list-style: none; margin: 0; padding: 0; }
   .mex__row {

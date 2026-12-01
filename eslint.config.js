@@ -12,9 +12,6 @@ export default tseslint.config(
       '**/.astro/**',
       '**/.vercel/**',
       '**/coverage/**',
-      // Leftover Next.js tree at the repo root — not part of the build.
-      'src/**',
-      'apps/web/content/**',
       // Slidev workspace (Vue + Node scripts); checked by its own tests and vue-tsc.
       'apps/slides/**',
       // Built decks written by `pnpm slides publish`; regenerate, don't edit.
