@@ -121,6 +121,16 @@ describe('withMarkdownNegotiation', () => {
     assert.equal(route(routes, '/api/contact', MD).dest, '_render');
   });
 
+  it('keeps workshop short paths working with a trailing slash', () => {
+    const out = withMarkdownNegotiation(
+      [{ handle: 'filesystem' }, { src: '^/([^/]+?)$', dest: '_render' }, { src: '^/.*$', dest: '/404.html', status: 404 }],
+      [],
+    );
+    const short = out.find((r) => r.dest === '_render');
+    assert.ok(new RegExp(short?.src ?? '').test('/survive/'));
+    assert.ok(!new RegExp(short?.src ?? '').test('/nope/deeper'));
+  });
+
   it('is idempotent', () => {
     assert.deepEqual(withMarkdownNegotiation(routes, ['about']), routes);
   });

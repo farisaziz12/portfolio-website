@@ -38,6 +38,9 @@ export const HOME_MD = '/home.md';
 /** Matches any Accept header that names text/markdown. Vercel anchors `has` values. */
 export const ACCEPTS_MARKDOWN = { type: 'header', key: 'accept', value: '.*text/markdown.*' } as const;
 
+/** How the adapter writes the on-demand /[shortPath] route when it is excluded from ISR. */
+export const SHORT_PATH_SRC = '^/([^/]+?)$';
+
 export const MARKDOWN_HEADERS = { 'Content-Type': 'text/markdown; charset=utf-8', Vary: 'Accept' };
 
 function escapeRegex(s: string): string {
@@ -113,7 +116,8 @@ export function notFoundRoute(): VercelRoute {
 export function withMarkdownNegotiation(routes: VercelRoute[], pages: string[]): VercelRoute[] {
   // Already applied (the hook ran twice): never stack duplicate routes.
   if (routes.some((r) => r.dest === HOME_MD)) return routes;
-  const out = [...routes];
+  // ISR-excluded routes lose the optional trailing slash, so /survive/ would miss.
+  const out = routes.map((r) => (r.src === SHORT_PATH_SRC ? { ...r, src: '^/([^/]+?)/?$' } : r));
   const fs = out.findIndex((r) => r.handle === 'filesystem');
   if (fs === -1) throw new Error('markdown-negotiation: no { handle: "filesystem" } route in config.json');
   out.splice(fs, 0, ...beforeFilesystemRoutes(pages));
