@@ -39,6 +39,8 @@ Do not crop so tightly that the surrounding page context is gone. Do not screens
 
 Cloud agents: use the `computerUse` subagent + `RecordScreen` and copy keepers into the walkthrough artifacts directory. Local agents: save PNGs you can embed (GitHub-hosted, or commit only if the user asked).
 
+To host PNGs on GitHub, push them to an orphan branch named `pr-assets/<PR number>` with a root `vercel.json` containing `{ "ignoreCommand": "exit 0" }`. Without that file Vercel tries to build the branch and shows a failed preview. Add it before the first push.
+
 ## Write the PR
 
 Use `.github/PULL_REQUEST_TEMPLATE.md`. Agent PRs also fill `.github/PULL_REQUEST_TEMPLATE/agent.md`.
