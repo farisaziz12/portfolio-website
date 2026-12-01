@@ -357,6 +357,14 @@ export default defineType({
       description: 'Link to a talk if this post is based on or related to one',
     }),
     defineField({
+      name: 'offerCfpChat',
+      title: 'Offer the free CFP chat',
+      type: 'boolean',
+      group: 'meta',
+      initialValue: false,
+      description: 'Ends the post with "Writing your first CFP?" and the free 15-minute chat, instead of the speaking panel.',
+    }),
+    defineField({
       name: 'featured',
       title: 'Featured',
       type: 'boolean',

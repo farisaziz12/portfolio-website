@@ -1,8 +1,8 @@
 ---
 /**
- * Speaking hub (V3 `Speaking.dc.html`): skewed hero, derived counts, the next
- * appearances, topic pillars, workshops + formats, stage quotes and the
- * cream invitation panel. Every number comes from session records.
+ * Speaking hub in the order an organiser needs it: skewed hero, derived
+ * counts, topics, workshops + formats, quotes, then dates and the invitation.
+ * Every number comes from session records.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SkewHero from '../components/v3/SkewHero.astro';
@@ -37,7 +37,6 @@ const [profile, stats, upcomingAll, talks, workshops, praise] = await Promise.al
 ]);
 
 const photo = profile.photos.find((p) => p.tag === 'speaking' || p.tag === 'portrait') ?? profile.photos[0];
-const workshopPhoto = profile.photos.find((p) => p.tag === 'workshop');
 const upcoming = upcomingAll;
 const bookableWorkshops = workshops.filter((w) => w.isBookable);
 
@@ -83,34 +82,28 @@ const description = `Talks and workshops on production engineering, payments at 
 
   <StatRow stats={stats4} />
 
-  {upcoming.length > 0 && (
-    <section class="next" aria-labelledby="next-title">
-      <span class="next__edge" aria-hidden="true"></span>
-      <div class="ds-wrap next__wrap">
-        <div class="next__head">
-          <p class="ds-kicker">Next on the calendar</p>
-          <h2 id="next-title" class="next__title">Come and say hello.</h2>
-          <a href="/events" class="ds-link ds-link--sm next__link">Full schedule and archive</a>
-        </div>
-        <UpcomingList events={upcoming} limit={4} />
-      </div>
+  <PillarCards pillars={profile.topicPillars} talks={talks} />
+
+  <WorkshopsFormats workshopCount={bookableWorkshops.length} lengths={lengthRange(bookableWorkshops)} formats={profile.formats} />
+
+  {quotes.length > 0 && (
+    <section class="ds-wrap quotes" aria-label="What people say">
+      {quotes.map((p) => <PraiseCard praise={p} />)}
     </section>
   )}
 
-  <PillarCards pillars={profile.topicPillars} talks={talks} />
-
-  <WorkshopsFormats workshops={bookableWorkshops} formats={profile.formats} photo={workshopPhoto} />
-
   <section class="ds-wrap close">
-    {quotes.length > 0 && (
-      <div class="close__quotes">
-        {quotes.map((p) => <PraiseCard praise={p} />)}
+    {upcoming.length > 0 && (
+      <div class="next">
+        <h2 id="next-title" class="next__title">Where I’ll be next</h2>
+        <UpcomingList events={upcoming} limit={4} />
+        <a href="/events" class="ds-link ds-link--sm next__link">All events</a>
       </div>
     )}
     <InvitePanel
       headline="Tell me about your event."
       body={`Three required fields. I reply within ${profile.replyTime}.`}
-      primary={{ label: 'Invite me', href: '/invite' }}
+      primary={{ label: 'Invite me to speak', href: '/invite' }}
       secondary={{ label: 'Press kit', href: '/press-kit' }}
       track="speaking-invite-panel"
     />
@@ -122,25 +115,17 @@ const description = `Talks and workshops on production engineering, payments at 
   .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
   .hero__link { min-height: 44px; box-sizing: border-box; padding: 12px 2px 9px; font-size: 15px; }
 
-  .next { position: relative; padding-block: 56px; }
-  .next__edge { position: absolute; left: 0; top: 56px; bottom: 56px; width: 16px; background: linear-gradient(90deg, rgb(var(--yellow)) 0 12px, rgb(var(--blue)) 12px 16px); }
-  .next__wrap { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 48px; padding-left: calc(var(--gutter) + 16px); }
-  .next__head { display: flex; flex-direction: column; align-items: flex-start; }
-  .next__title { margin-top: 10px; font-size: clamp(28px, 3.2vw, 36px); line-height: 0.98; letter-spacing: -0.04em; font-weight: 800; }
-  .next__link { margin-top: 16px; }
-
-  .close { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding-bottom: 64px; align-items: stretch; }
-  .close__quotes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .quotes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-bottom: 56px; }
+  .close { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; padding-bottom: 64px; align-items: start; }
+  .next { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; min-width: 0; }
+  .next > :global(*) { width: 100%; }
+  .next__title { font-size: clamp(26px, 2.6vw, 28px); line-height: 1.1; letter-spacing: -0.04em; font-weight: 800; }
+  .next .next__link { width: auto; }
 
   @media (max-width: 900px) {
     .close { grid-template-columns: 1fr; gap: 28px; }
   }
-  @media (max-width: 720px) {
-    .next { padding-block: 40px; }
-    .next__edge { top: 40px; bottom: 40px; width: 8px; background: rgb(var(--yellow)); }
-    .next__wrap { grid-template-columns: 1fr; gap: 20px; padding-left: calc(var(--gutter) + 6px); }
-  }
   @media (max-width: 560px) {
-    .close__quotes { grid-template-columns: 1fr; }
+    .quotes { grid-template-columns: 1fr; }
   }
 </style>

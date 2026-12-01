@@ -1,0 +1,58 @@
+---
+/** "Read or watch next" at the end of a post. */
+import { TOPIC_SHORT } from 'shared';
+import { writingAction, type TalkWithHistory, type WritingItem } from '../../lib/sanity/v3';
+import { pillarTitle } from '../../lib/talks';
+import type { WritingPost } from '../../lib/writing-post';
+
+interface Props {
+  talk?: TalkWithHistory;
+  event?: WritingPost['relatedEvent'];
+  related: WritingItem[];
+}
+const { talk, event, related } = Astro.props;
+const FORMAT = { article: 'Article', podcast: 'Podcast', video: 'Video' } as const;
+const rows = [
+  ...related.map((r) => ({
+    kicker: [FORMAT[r.format], r.topic ? TOPIC_SHORT[r.topic] : null].filter(Boolean).join(' · '),
+    title: r.title,
+    action: writingAction(r),
+    href: r.href,
+    external: !r.isInternal,
+  })),
+  ...(talk
+    ? [{ kicker: ['Talk', pillarTitle(talk.pillar)].filter(Boolean).join(' · '), title: talk.shortTitle || talk.title, action: talk.recording ? 'Watch' : 'See the talk', href: `/talks/${talk.slug}`, external: false }]
+    : []),
+  ...(event ? [{ kicker: 'Event', title: event.title, action: 'See the event', href: `/events/${event.slug}`, external: false }] : []),
+];
+---
+
+{rows.length > 0 && (
+  <section class="amore" aria-labelledby="amore-title">
+    <h2 id="amore-title" class="amore__h">Read or watch next</h2>
+    <ul class="amore__list" role="list">
+      {rows.map((r) => (
+        <li>
+          <a href={r.href} class="amore__row" data-track="article-next-end" {...(r.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+            <span class="amore__main">
+              <span class="ds-kicker">{r.kicker}</span>
+              <span class="amore__title">{r.title}</span>
+            </span>
+            <span class="amore__act">{r.action}{r.external && <span class="sr-only"> (opens in a new tab)</span>}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .amore { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+  .amore__h { margin: 0; font-size: clamp(22px, 2.4vw, 26px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 800; }
+  .amore__list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid rgb(var(--hairline)); }
+  .amore__row { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px 24px; flex-wrap: wrap; padding: 16px 0; border-top: 1px solid rgb(var(--hairline)); color: rgb(var(--text)); text-decoration: none; }
+  .amore__main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .amore__title { font-size: 19px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 800; }
+  .amore__row:hover .amore__title { color: rgb(var(--accent-text)); }
+  .amore__act { font-size: 14px; font-weight: 700; color: rgb(var(--text-muted)); }
+</style>

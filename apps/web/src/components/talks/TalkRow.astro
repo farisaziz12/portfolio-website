@@ -1,15 +1,13 @@
 ---
 /**
  * One catalogue row inside a topic section: thumbnail (talk image, else the
- * recording's YouTube frame, else the striped placeholder) with the yellow
- * edge, title, next / premiere date, summary, audience, where it's been given
- * by year, then length and a Watch / Details action. The title link stretches
- * over the row; event links and the action stay their own targets.
+ * recording's YouTube frame, else "No recording yet"), title, audience, one
+ * line of facts (length, times given, last and next), then the action. The
+ * title link stretches over the row; the talk page has the full history.
  */
-import { youtubeThumb, type TalkWithHistory } from '../../lib/sanity/v3';
-import { audienceLine, lengthLabel, upcomingLine } from '../../lib/talks';
+import { monthYear, youtubeThumb, type TalkWithHistory } from '../../lib/sanity/v3';
+import { audienceLine, eventShortName, lengthLabel, upcomingLine } from '../../lib/talks';
 import SanityImg from '../v3/SanityImg.astro';
-import DeliveryYears from './DeliveryYears.astro';
 
 interface Props {
   talk: TalkWithHistory;
@@ -20,6 +18,11 @@ const yt = t.thumbnail?.asset ? undefined : youtubeThumb(t.recording?.url);
 const next = upcomingLine(t);
 const length = lengthLabel(t);
 const audience = audienceLine(t);
+const last = t.lastDelivery;
+const facts = [
+  t.deliveredCount > 0 ? `Given ${t.deliveredCount === 1 ? 'once' : `${t.deliveredCount} times`}` : null,
+  last ? `Last: ${eventShortName(last.event)}, ${monthYear(last.event.date)}` : null,
+].filter(Boolean);
 ---
 
 <article class="trow">
@@ -29,30 +32,31 @@ const audience = audienceLine(t);
     ) : yt ? (
       <img src={yt} alt="" width="480" height="360" loading="lazy" decoding="async" class="trow__img" />
     ) : (
-      <span class="ds-img-ph trow__img" aria-hidden="true"></span>
+      <span class="trow__img trow__none">No recording yet</span>
     )}
     <span class="trow__edge" aria-hidden="true"></span>
   </span>
   <div class="trow__main">
     <h3 class="trow__title"><a href={href} class="trow__link">{t.title}</a></h3>
-    {next && <p class="trow__next">{next}</p>}
-    {t.summary && <p class="trow__summary">{t.summary}</p>}
-    {audience && <p class="trow__aud">{audience}</p>}
-    <DeliveryYears talk={t} limit={6} class="trow__deliveries" />
+    {audience && <p class="trow__aud">For: {audience}</p>}
+    <p class="trow__facts">
+      {length && <strong>{length}</strong>}
+      {facts.map((f) => <span>{f}</span>)}
+      {next && <span class="trow__next">{next}</span>}
+    </p>
   </div>
   <div class="trow__side">
-    {length && <span class="trow__len">{length}</span>}
     <a
       href={t.recording ? `${href}#recording` : href}
       class="ds-btn ds-btn--outline ds-btn--sm trow__action"
       data-track={t.recording ? 'talks-row-watch' : 'talks-row-details'}
-      aria-label={`${t.recording ? 'Watch' : 'Details'}: ${t.title}`}
-    >{t.recording ? 'Watch' : 'Details'}</a>
+      aria-label={`${t.recording ? 'Watch' : 'Read the abstract'}: ${t.title}`}
+    >{t.recording ? 'Watch' : 'Read the abstract'}</a>
   </div>
 </article>
 
 <style>
-  .trow { position: relative; display: grid; grid-template-columns: 150px minmax(0, 1fr) 140px; gap: 24px; align-items: start; padding: 24px 0; }
+  .trow { position: relative; display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 20px 0; }
   .trow__thumb { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: var(--radius-btn); overflow: hidden; background: rgb(var(--surface)); }
   .trow__thumb :global(.trow__img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .trow__edge { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: rgb(var(--yellow)); }
@@ -63,12 +67,13 @@ const audience = audienceLine(t);
   .trow:hover .trow__link { color: rgb(var(--accent-text)); }
   .trow__link:focus-visible { outline: none; }
   .trow__link:focus-visible::after { outline: 3px solid rgb(var(--yellow)); outline-offset: 2px; border-radius: var(--radius-btn); }
-  .trow__next { margin: 0; font-size: 13px; font-weight: 700; color: rgb(var(--accent-text)); }
-  .trow__summary { margin: 0; font-size: 14.5px; line-height: 1.5; color: rgb(var(--text-muted)); max-width: 68ch; }
-  .trow__aud { margin: 0; font-size: 13px; color: rgb(var(--text-faint)); }
-  .trow__main :global(.trow__deliveries) { margin-top: 10px; max-width: 560px; }
+  .trow__none { display: grid; place-items: center; padding: 8px; font-size: 13px; font-weight: 700; text-align: center; color: rgb(var(--text-muted)); }
+  .trow__aud { margin: 0; font-size: 15px; line-height: 1.45; color: rgb(var(--text-muted)); }
+  .trow__facts { display: flex; flex-wrap: wrap; margin: 0; font-size: 14px; line-height: 1.5; color: rgb(var(--text-muted)); }
+  .trow__facts > * + *::before { content: '·'; margin: 0 8px; font-weight: 400; color: rgb(var(--text-faint)); }
+  .trow__facts strong { color: rgb(var(--text)); }
+  .trow__next { font-weight: 700; color: rgb(var(--accent-text)); }
   .trow__side { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-  .trow__len { font-size: 13px; font-weight: 700; color: rgb(var(--text)); white-space: nowrap; }
 
   @media (max-width: 860px) {
     .trow { grid-template-columns: 120px minmax(0, 1fr); }
