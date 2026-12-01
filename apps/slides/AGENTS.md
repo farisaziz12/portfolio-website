@@ -74,6 +74,8 @@ Faris's rule for every PR that adds or changes a deck:
   its root) and link them as
   `https://github.com/farisaziz12/portfolio-website/blob/pr-assets/<n>/<file>.png?raw=true`,
   so the images never land in `main`.
+  Add a root `vercel.json` containing `{ "ignoreCommand": "exit 0" }` before the
+  first push, or Vercel tries to build the branch and the preview fails.
 
 ## Agent-first authoring
 
