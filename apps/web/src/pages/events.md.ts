@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
-import { ROLE_BUCKETS } from 'shared';
-import { eventPlace, fullDate, getPastEvents, getSpeakingStats, getUpcomingEvents, localTime, monthYear, primarySession, yearOf } from '../lib/sanity/v3';
+import { EVENT_KINDS, ROLE_BUCKETS } from 'shared';
+import { eventPlace, fullDate, getPastEvents, getSpeakingStats, getUpcomingEvents, localTime, monthYear, primarySession, yearOf, asOfLabel, speakingLine } from '../lib/sanity/v3';
 import { bucketBadge, kindLabel, liveSessions, roleLabel, sessionShort, sessionTiming } from '../lib/events-view';
 import { mdResponse } from '../lib/markdown';
 import { SITE } from '../lib/seo';
@@ -22,7 +22,8 @@ export const GET: APIRoute = async () => {
       .map((e) => {
         const role = e.buckets.map((b) => bucketBadge(b, e.isUpcoming)).join(' + ') || bucketBadge(primarySession(e)?.bucket, e.isUpcoming);
         const what = liveSessions(e).map(sessionShort).join(' · ');
-        return `- ${monthYear(e.date)}: **${e.title}** (${eventPlace(e)}) · ${role}${what ? ` · ${what}` : ''} · ${SITE}/events/${e.slug}`;
+        const kind = e.kind ? `${kindLabel(e)} · ` : '';
+        return `- ${monthYear(e.date)}: **${e.title}** (${eventPlace(e)}) · ${kind}${role}${what ? ` · ${what}` : ''} · ${SITE}/events/${e.slug}`;
       });
     return `### ${y}\n\n${rows.join('\n')}`;
   });
@@ -32,12 +33,17 @@ export const GET: APIRoute = async () => {
     return `- ${b.title}: ${n} past edition${n === 1 ? '' : 's'}`;
   }).join('\n');
 
+  const byKind = EVENT_KINDS.map((k) => ({ title: kindLabel({ kind: k.value }), n: past.filter((e) => e.kind === k.value).length }))
+    .filter((k) => k.n > 0)
+    .map((k) => `- ${k.title}: ${k.n}`)
+    .join('\n');
+
   const body = [
     `# Schedule: upcoming and past events · Faris Aziz`,
     ``,
-    `> Upcoming events first (with my role at each: speaking, workshop, hosting or attending), then the archive with my role at each event (spoke, ran a workshop, hosted, attended). Invite me: ${SITE}/invite`,
+    `> Upcoming events first, then the archive. Each event lists my role there: speaking, running a workshop, hosting or attending. Invite me: ${SITE}/invite`,
     ``,
-    `So far: ${stats.talksDelivered} talks, ${stats.workshopsDelivered} workshops, ${stats.panels} panel${stats.panels === 1 ? '' : 's'}, ${stats.hosted} hosted, ${stats.attended} attended. ${stats.countries} countries, ${stats.cities} cities. ${stats.upcoming} upcoming and ${past.length} past events. As of ${stats.asOf}.`,
+    `So far: ${speakingLine(stats)} and ${stats.cities} cities (${stats.conferenceTalks} conference talks, ${stats.workshopsDelivered} workshops, ${stats.panels} panel${stats.panels === 1 ? '' : 's'}, ${stats.guestSpots} podcast or livestream guest spot${stats.guestSpots === 1 ? '' : 's'}). Not counted: ${stats.hosted} hosted, ${stats.attended} attended. ${stats.upcoming} upcoming and ${past.length} past events. As of ${asOfLabel(stats)}.`,
     stats.countryList.length ? `\nCountries: ${stats.countryList.join(', ')}.` : '',
     ``,
     `## Upcoming (${upcoming.length} event${upcoming.length === 1 ? '' : 's'}, including ones I'm only attending)`,
@@ -49,6 +55,7 @@ export const GET: APIRoute = async () => {
     `By role (an edition can count under more than one):`,
     ``,
     byRole,
+    ...(byKind ? [``, `By type:`, ``, byKind] : []),
     ``,
     archive.join('\n\n'),
   ].join('\n');

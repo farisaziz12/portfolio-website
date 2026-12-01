@@ -3,9 +3,9 @@
  * the .ics endpoint, so the HTML, the markdown and the calendar file all
  * describe an edition and its sessions with the same words.
  */
-import { EVENT_KINDS, ROLE_BUCKETS, titleFor, type RoleBucket, type SessionRole } from 'shared';
-import { eventPlace, primarySession, sessionClock, type EventEdition, type Session } from './sanity/v3';
+import { EVENT_KINDS, HEADLINE_BUCKETS, ROLE_BUCKETS, titleFor, type RoleBucket, type SessionRole } from 'shared';
 import { countryCode, getCountryFlag } from './flags';
+import { eventPlace, primarySession, recordingHost, sessionClock, type EventEdition, type Session } from './sanity/v3';
 
 /** "Conference", "Meetup", "Workshop day" (short, for kickers). */
 export function kindLabel(e: Pick<EventEdition, 'kind'>): string {
@@ -96,22 +96,6 @@ export function sessionSummary(e: EventEdition): string {
   return liveSessions(e).map(sessionShort).join(' · ');
 }
 
-/** Flag emoji for the edition's country, or '' (online / unknown: no globe glyph). */
-export function flagFor(e: Pick<EventEdition, 'location'>): string {
-  if (e.location.isOnline || !countryCode(e.location.country)) return '';
-  return getCountryFlag(e.location.country);
-}
-
-/** "Zurich, CH", "Singapore", "Online". */
-export function placeShort(e: Pick<EventEdition, 'location'>): string {
-  const l = e.location;
-  if (l.isOnline) return 'Online';
-  const cc = countryCode(l.country) || l.country;
-  if (!l.city) return l.country ?? '';
-  if (l.city === l.country) return l.city;
-  return [l.city, cc].filter(Boolean).join(', ');
-}
-
 /** Upcoming card meta: "Ghent, Belgium · Talk: Orchestrating… · 19:00 CEST". */
 export function upcomingMeta(e: EventEdition): string {
   const s = primarySession(e);
@@ -159,6 +143,77 @@ export function sessionTitle(s: Session): string {
   return s.title || s.talk?.title || s.workshop?.title || sessionFormat(s);
 }
 
-export function hasResources(e: EventEdition, photoCount = 0): boolean {
-  return photoCount > 0 || e.sessions.some((s) => s.recordingUrl || s.slidesUrl);
+export interface ResourceCell {
+  label: 'Recording' | 'Slides' | 'Code' | 'Photos';
+  icon?: 'play';
+  title: string;
+  meta: string;
+  href: string;
+  external: boolean;
+  track: string;
+}
+
+function urlHost(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * The "Resources from this session" cells: one per link actually set in the
+ * CMS, recordings first, then slides, code and photos. Not gated on the event
+ * date: slides published before the talk show up before the talk.
+ */
+export function eventResources(e: EventEdition, photoCount = 0, photosCredited = false): ResourceCell[] {
+  const cells: ResourceCell[] = [];
+  for (const s of e.sessions) {
+    if (!s.recordingUrl) continue;
+    const minutes = s.recordingMinutes ?? s.durationMinutes;
+    cells.push({
+      label: 'Recording',
+      icon: 'play',
+      title: s.talk ? shortTalk(s.talk) : sessionTitle(s),
+      meta: [recordingHost(s.recordingUrl), minutes ? `${minutes} min` : ''].filter(Boolean).join(' · '),
+      href: s.recordingUrl,
+      external: true,
+      track: 'event_recording',
+    });
+  }
+  for (const s of e.sessions) {
+    if (s.slidesUrl) cells.push({ label: 'Slides', title: s.slidesNote || 'Slide deck', meta: urlHost(s.slidesUrl), href: s.slidesUrl, external: true, track: 'event_slides' });
+  }
+  for (const s of e.sessions) {
+    if (s.repoUrl) cells.push({ label: 'Code', title: s.talk ? shortTalk(s.talk) : 'Repository', meta: urlHost(s.repoUrl), href: s.repoUrl, external: true, track: 'event_repo' });
+  }
+  if (photoCount > 0) {
+    cells.push({ label: 'Photos', title: `${photoCount} from the day`, meta: photosCredited ? 'Credits attached' : 'Gallery', href: '/gallery', external: false, track: 'event_photos' });
+  }
+  return cells;
+}
+
+
+/** Flag emoji for the edition's country, or '' (online / unknown: no globe glyph). */
+export function flagFor(e: Pick<EventEdition, 'location'>): string {
+  if (e.location.isOnline || !countryCode(e.location.country)) return '';
+  return getCountryFlag(e.location.country);
+}
+
+/** "Zurich", "Online": the one-word place for dense lists (/events Then list and archive). */
+export function eventCity(e: Pick<EventEdition, 'location'>): string {
+  const l = e.location;
+  if (l.isOnline) return 'Online';
+  return l.city || l.country || '';
+}
+
+/** On stage = I gave a talk or ran a workshop there (HEADLINE_BUCKETS), not only hosted or attended. */
+export function isOnStage(e: Pick<EventEdition, 'buckets'>): boolean {
+  return e.buckets.some((b) => HEADLINE_BUCKETS.includes(b));
+}
+
+/** "Friday" for a YYYY-MM-DD date (the date as written, no timezone shift). */
+export function weekday(date: string): string {
+  const [y, m, d] = date.slice(0, 10).split('-').map(Number);
+  return new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(y, (m || 1) - 1, d || 1)));
 }

@@ -13,6 +13,7 @@ This file is the always-on map. Do **not** copy long guides into chat — open t
 | Design System v3 | `apps/web/src/styles/tokens.css`, `ds.css`, `components/v3/` | "Panels & Bands": Figtree, yellow accent, skewed bands. Rules: `docs/ui-rules.md`. Guardrails: `apps/web/scripts/ui-guardrails.mjs`. |
 | Resend + React Email | `apps/web/src/emails`, `apps/web/src/pages/api` | No `mailto:` on the site. Spec: `apps/web/CLAUDE.md`. |
 | PostHog (EU) | `apps/web/src/components/posthog.astro`, `apps/web/src/lib/analytics.ts` | Inventory: `docs/measurement.md`. |
+| Slidev decks | `apps/slides` (decks, CLI, tests), theme in `apps/slides/packages/slidev-theme-faris` | Vue, not React. Published builds land in `apps/web/public/slides/<slug>/`. Rules: `apps/slides/AGENTS.md`. |
 
 Ignore `/src` at the repo root — leftover Next.js, not part of the build.
 
@@ -23,13 +24,20 @@ pnpm install
 pnpm web          # site → http://localhost:4321
 SANITY_FIXTURES=1 pnpm web   # same, offline, against apps/web/fixtures/sanity-dataset.json
 pnpm studio       # Sanity Studio
+pnpm slides                  # interactive menu (TTY only): new talk, editions, review, publish
+pnpm slides status <talk> [--edition <n>] [--json]   # stage, next step, numbered slides (agents)
+pnpm slides edition <talk> --edition <n> --change|--add-after|--remove <slide>   # edition edits (agents)
+pnpm slides dev <talk>       # edit a deck (apps/slides/decks/<talk>/slides.md)
+pnpm slides review <talk>    # typecheck, build, screenshot every slide/click state
+pnpm slides publish <talk> [--slug <url-slug>]   # checked build → apps/web/public/slides/<slug>/
+                             # add --edition <name> for decks/<talk>/slides.<name>.md (conference cuts)
 pnpm lint         # ESLint + UI guardrails + file-size/convention ratchet
 pnpm --filter web lint:ui
 pnpm --filter web lint:conventions
 pnpm --filter web typecheck     # astro check
 pnpm test         # loader contract tests + migration tests
-pnpm migrate:v3   # V2 → V3 content migration (dry-run by default)
 pnpm voice:cms    # AI-tell report for Sanity content (SANITY_FIXTURES=1 offline, --json for agents)
+pnpm --filter web check:stats   # sessions/countries agree everywhere (live Sanity; --dist .vercel/output/static after a build)
 ```
 
 The site must still render without Sanity/Resend/PostHog credentials (empty states / hardcoded proof fallbacks). Missing env is not a crash.
@@ -47,7 +55,7 @@ The site must still render without Sanity/Resend/PostHog credentials (empty stat
 | Events, identify, recordings | `docs/measurement.md` |
 | Cursor rules / skills / MCPs | `.cursor/README.md` |
 
-Nested `AGENTS.md` files in `apps/web` and `apps/studio` apply when you work in those trees.
+Nested `AGENTS.md` files in `apps/web`, `apps/studio` and `apps/slides` apply when you work in those trees.
 
 ## Hard constraints
 
@@ -57,7 +65,7 @@ Nested `AGENTS.md` files in `apps/web` and `apps/studio` apply when you work in 
 4. **No emojis in the UI** (country flags excepted). Decorative emoji counts are ratcheted — they can only shrink.
 5. **File-size ratchet.** New files stay under the cap in `apps/web/scripts/conventions.mjs`. Existing giants cannot grow; split instead of raising a baseline. Explicit `any` and missing `.md` mirrors are ratcheted the same way.
 6. **Sanity fetches are failure-tolerant.** Pages read through `lib/sanity/v3` loaders (they never throw). Any direct `sanityFetch(...)` must `.catch(...)`. A CMS outage must never 500 a page.
-7. **Numbers come from data**, not copy: derived counts (`getSpeakingStats()`, role-specific), dated metrics (`metric`, approved only).
+7. **Numbers come from data**, not copy: derived counts (`getSpeakingStats()`, rule `HEADLINE_BUCKETS`), phrased with `speakingLine()` (`lib/sanity/v3/facts.ts`); dated metrics (`metric`, approved only). CMS copy quotes them as `{sessions}` / `{countries}` / `{metric:<id>}`, never typed numbers. `pnpm --filter web check:stats` fails on divergence.
 8. **Talk ≠ event.** A talk is bookable and timeless. An event is a dated edition; what Faris did there is `sessions[]` with an explicit role. Recordings/slides go on the session.
 9. **Agent surface stays in sync.** New/renamed public pages need a `.md` mirror, an `llms.txt.ts` entry, and an OG card in `pages/og/[...slug].png.ts`.
 10. **Do not reimplement** theme, scroll-reveal, `data-track` analytics, or cal.com modal — they live in `BaseLayout.astro`.

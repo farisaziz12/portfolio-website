@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { roleLabel } from '../lib/events-view';
 import { PUBLIC_EMAIL } from '../lib/seo';
-import { getCatalogueTalks, getPrimaryCommunity, getProfile, getSiteSettings, getSpeakingStats, getUpcomingEvents, getWorkshops, fullDate, eventPlace } from '../lib/sanity/v3';
+import { getCatalogueTalks, getPrimaryCommunity, getProfile, getSiteSettings, getSpeakingStats, getUpcomingEvents, getWorkshops, fullDate, eventPlace, asOfLabel, speakingLine } from '../lib/sanity/v3';
 
 // llms.txt per https://llmstxt.org: a markdown index for LLMs and agents.
 // Links point at the .md mirrors, which carry the same Sanity content as the
@@ -22,7 +22,7 @@ export const GET: APIRoute = async () => {
 
   const summary = stats.fallback
     ? profile.bios.short
-    : `${profile.bios.short} ${stats.talksDelivered} talks delivered in ${stats.countries} countries (as of ${fullDate(stats.asOf)}).`;
+    : `${profile.bios.short} ${speakingLine(stats)} (as of ${asOfLabel(stats)}).`;
 
   const body = `# ${profile.name}
 
@@ -71,6 +71,7 @@ Not a fit: general JavaScript tutorials, ZurichJS meetup tickets or talk submiss
 - [Contact](${SITE}/contact.md)
 - [Connect](${SITE}/connect.md): post-talk QR landing: socials, book a call, invite me
 - [Privacy](${SITE}/privacy.md): what the site collects and which services see it
+- [Pay it forward](${SITE}/pay-it-forward.md): book a free one-off 15-minute chat
 
 ## Optional
 

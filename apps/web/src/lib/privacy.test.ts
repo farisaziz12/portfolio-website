@@ -31,6 +31,12 @@ describe('privacy copy', () => {
     for (const p of paths) assert.ok(recordings.includes(p), `${p} missing from the recordings section`);
   });
 
+  it('names the page that loads the Cal.com calendar without a click', () => {
+    const page = readFileSync(new URL('../pages/pay-it-forward.astro', import.meta.url), 'utf8');
+    assert.match(page, /w\.Cal\('inline'/);
+    assert.match(sections.find((s) => s.id === 'third-parties')!.body.join(' '), /\/pay-it-forward loads the Cal\.com calendar/);
+  });
+
   it('matches the analytics setup it describes', () => {
     const posthog = readFileSync(new URL('../components/posthog.astro', import.meta.url), 'utf8');
     assert.match(posthog, /maskAllInputs: true/);
