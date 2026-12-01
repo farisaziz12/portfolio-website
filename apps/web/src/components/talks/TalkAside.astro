@@ -40,7 +40,7 @@ const rows = [
       <a href={`/events/${next.slug}.ics`} class="ds-link ds-link--sm tside__ics" data-track="talk-next-ics">Add to calendar</a>
       {current && (
         <p class="tside__text tside__book">
-          Want this one at your event? Book the version I offer now:
+          Want this one at your event? Book the version I offer now:{' '}
           <a href={`/talks/${current.slug}`} class="ds-textlink" data-track="talk-next-current">{current.title}</a>
         </p>
       )}
