@@ -157,6 +157,7 @@ const meta = (...parts: (string | undefined | null | false)[]) => parts.filter(B
   .la--lead:not(.la--img)::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--band-v); }
   .la--lead.la--img { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .la--lead .la__body { justify-content: center; }
+  .la--lead .la__foot { margin-top: 0; }
   .la--lead.la--img :global(.la__img) { height: 100%; }
 
   /* Podcasts: episode cards, show first, play button on the right. */

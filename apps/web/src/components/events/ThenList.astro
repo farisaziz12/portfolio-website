@@ -1,7 +1,7 @@
 ---
 /**
- * Upcoming editions after the hero, as a tour list: big day, city, then the
- * talk or workshop title for stage appearances, or one quiet line for
+ * Upcoming editions after the hero, as a list: big day, city, then the
+ * event with what I'm giving for stage appearances, or one quiet line for
  * hosting and attending. Rows expire client-side (data-until).
  */
 import { monthYear, ordinal, primarySession, eventPlace, type EventEdition } from '../../lib/sanity/v3';
@@ -22,9 +22,9 @@ const rows = events.map((e) => {
     day,
     suffix: ordinal(day).slice(String(day).length),
     stage: Boolean(stage),
-    title: stage ? sessionTitle(stage) : '',
+    title: stage ? e.title : '',
     meta: stage
-      ? [bucketVerb(stage.bucket), e.title, eventPlace(e, { venue: true }), stage.durationMinutes ? `${stage.durationMinutes} min` : ''].filter(Boolean).join(' · ')
+      ? [bucketVerb(stage.bucket), sessionTitle(stage), eventPlace(e, { venue: true }), stage.durationMinutes ? `${stage.durationMinutes} min` : ''].filter(Boolean).join(' · ')
       : [bucketVerb(s?.bucket), e.title].filter(Boolean).join(' · '),
   };
 });
