@@ -1,6 +1,6 @@
 ---
 /**
- * Site header: brand · five primary links · Invite me. Sections with
+ * Site header: brand · six primary links · Invite me. Sections with
  * children get a pill sub-nav, then the 8px band (skipped on pages whose
  * hero carries the skewed band itself). Mobile: a native <dialog> drawer —
  * focus is trapped, Esc and backdrop taps close it. Opening: a skewed yellow
@@ -55,7 +55,7 @@ const cta = onInvite ? { label: 'Press kit', href: '/press-kit' } : INVITE_CTA;
   </div>
 
   {section?.children && (
-    <div class="ds-wrap hdr__sub">
+    <div class="ds-wrap hdr__sub" data-sub-nav>
       <span class="hdr__sub-label">{section.label}</span>
       <nav class="hdr__pills" aria-label={`${section.label} pages`}>
         {section.children.map((c) => (
@@ -79,7 +79,9 @@ const cta = onInvite ? { label: 'Press kit', href: '/press-kit' } : INVITE_CTA;
         <a href={s.href} class="drawer__link" aria-current={section?.href === s.href ? 'page' : undefined}>{s.label}</a>
         {s.children && (
           <div class="drawer__children">
-            {s.children.filter((c) => c.href !== s.href).map((c) => <a href={c.href}>{c.label}</a>)}
+            {s.children.filter((c) => !c.overview).map((c) => (
+              <a href={c.href} aria-current={section === s && activePill === c.href ? 'page' : undefined}>{c.label}</a>
+            ))}
           </div>
         )}
       </div>
@@ -177,10 +179,12 @@ const cta = onInvite ? { label: 'Press kit', href: '/press-kit' } : INVITE_CTA;
   .drawer__link { display: flex; align-items: center; min-height: 44px; font-size: 26px; font-weight: 800; letter-spacing: -0.03em; color: rgb(var(--text)); text-decoration: none; }
   .drawer__link[aria-current='page'] { color: rgb(var(--accent-text)); }
   .drawer__children { display: flex; flex-wrap: wrap; gap: 4px 18px; }
-  .drawer__children a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: rgb(var(--text-muted)); text-decoration: none; }
+  .drawer__children a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: rgb(var(--text-muted)); text-decoration: none; border-bottom: 2px solid transparent; }
+  .drawer__children a[aria-current='page'] { color: rgb(var(--text)); border-bottom-color: rgb(var(--yellow)); }
   .drawer__foot { padding: 16px var(--gutter) max(16px, env(safe-area-inset-bottom)); border-top: 1px solid rgb(var(--hairline)); }
 
-  @media (max-width: 900px) {
+  /* Six links, the theme toggle and "Replay intro" need about 1000px. */
+  @media (max-width: 1000px) {
     .hdr__nav, .hdr__replay, .hdr__replay[hidden], .hdr__right :global(.theme-toggle) { display: none; }
     .hdr__menu { display: inline-flex; align-items: center; }
     .hdr__right { gap: 8px; }
@@ -188,7 +192,18 @@ const cta = onInvite ? { label: 'Press kit', href: '/press-kit' } : INVITE_CTA;
 </style>
 
 <script>
+  /** On phones the pills scroll sideways: start with the current page in view. */
+  function showActivePill() {
+    const row = document.querySelector<HTMLElement>('[data-sub-nav]');
+    const pill = row?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!row || !pill) return;
+    const r = row.getBoundingClientRect();
+    const p = pill.getBoundingClientRect();
+    row.scrollLeft += p.left - r.left - (r.width - p.width) / 2;
+  }
+
   function setupHeader() {
+    showActivePill();
     const drawer = document.getElementById('siteDrawer') as HTMLDialogElement | null;
     if (!drawer || drawer.dataset.ready) return;
     drawer.dataset.ready = '1';

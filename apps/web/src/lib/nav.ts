@@ -1,11 +1,13 @@
 /**
  * Information architecture: one source for the header, sub-nav pills,
- * mobile drawer and footer. Primary nav is five items plus "Invite me".
+ * mobile drawer and footer. Primary nav is six items plus "Invite me".
  */
 
 export interface NavLink {
   label: string;
   href: string;
+  /** The section's own landing page: a pill, but not repeated under its heading in the drawer. */
+  overview?: boolean;
 }
 
 export interface NavSection extends NavLink {
@@ -21,12 +23,20 @@ export const PRIMARY_NAV: NavSection[] = [
     href: '/speaking',
     match: ['/speaking', '/talks', '/events', '/workshops', '/press-kit', '/invite', '/media'],
     children: [
-      { label: 'Overview', href: '/speaking' },
-      { label: 'Events', href: '/events' },
+      { label: 'Overview', href: '/speaking', overview: true },
       { label: 'Talks', href: '/talks' },
       { label: 'Workshops', href: '/workshops' },
+      { label: 'Events', href: '/events' },
       { label: 'Press kit', href: '/press-kit' },
-      { label: 'Invite me', href: '/invite' },
+    ],
+  },
+  {
+    label: 'Work',
+    href: '/projects',
+    match: ['/projects', '/impact'],
+    children: [
+      { label: 'Projects', href: '/projects' },
+      { label: 'Track record', href: '/impact' },
     ],
   },
   { label: 'Articles & podcasts', href: '/blog', match: ['/blog'] },
@@ -34,12 +44,10 @@ export const PRIMARY_NAV: NavSection[] = [
   {
     label: 'About',
     href: '/about',
-    match: ['/about', '/impact', '/appreciation', '/projects', '/gallery'],
+    match: ['/about', '/appreciation', '/gallery'],
     children: [
-      { label: 'Story', href: '/about' },
-      { label: 'Track record', href: '/impact' },
+      { label: 'Story', href: '/about', overview: true },
       { label: 'What people say', href: '/appreciation' },
-      { label: 'Projects', href: '/projects' },
       { label: 'Gallery', href: '/gallery' },
     ],
   },
@@ -48,7 +56,7 @@ export const PRIMARY_NAV: NavSection[] = [
     href: '/services',
     match: ['/services', '/consulting', '/mentorship', '/contact'],
     children: [
-      { label: 'All services', href: '/services' },
+      { label: 'All services', href: '/services', overview: true },
       { label: 'Mentorship', href: '/mentorship' },
       { label: 'Contact', href: '/contact' },
     ],

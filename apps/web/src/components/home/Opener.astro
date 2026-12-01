@@ -8,8 +8,12 @@
  * (translateY(-3%) + fade, 0.6s). Phones get their own scale and a stacked
  * card (container queries on the overlay).
  *
- * Rules: plays once per browser (localStorage.introSeen), not once per session, only on a full
- * load of `/` (never on a ViewTransitions route change), replays on
+ * First visit: not the full opener, just its band (1.2s) sweeping over the
+ * hero, which is already there, readable and clickable behind it. Reduced
+ * motion → nothing at all.
+ *
+ * Rules: the sweep runs once per browser (localStorage.introSeen), only on a full
+ * load of `/` (never on a ViewTransitions route change). The full opener plays on
  * `?intro=replay` or the `intro:replay` document event (header link).
  * Skip button + Esc from 0s; the overlay starts below the header so the nav
  * stays clickable. Reduced motion → static title frame, 400ms fade.
@@ -63,7 +67,8 @@ const [given = 'Faris', family = 'Aziz'] = name.split(/\s+/);
       // Reload, back/forward or a #section link restores a scroll position:
       // show the page as it is, no curtain over what the visitor was reading.
       const resumed = (nav && (nav.type === 'reload' || nav.type === 'back_forward')) || Boolean(location.hash);
-      const mode = replay || (!seen && !location.hash) ? 'play' : reduced || resumed ? 'none' : 'skip';
+      const mode = replay ? 'play' : reduced || resumed ? 'none' : seen ? 'skip' : 'wipe';
+      if (mode === 'wipe') localStorage.setItem('introSeen', '1');
       d.setAttribute('data-intro', mode);
       // If the opener script never runs, don't leave the curtain up.
       if (mode === 'play') setTimeout(() => { if (!window.__opPlaying) d.removeAttribute('data-intro'); }, 2500);
@@ -72,6 +77,7 @@ const [given = 'Faris', family = 'Aziz'] = name.split(/\s+/);
     }
   })();
 </script>
+<div class="op-sweep" aria-hidden="true"><span class="op-sweep__band"><b>{given.charAt(0)}<i>.</i></b></span></div>
 <div class="op" data-opener hidden>
   <div class="op__pre" aria-hidden="true">
     <div class="op__pre-mark">{given.charAt(0)}<span>.</span></div>
@@ -116,6 +122,19 @@ const [given = 'Faris', family = 'Aziz'] = name.split(/\s+/);
   .op[hidden] { display: none !important; }
   /* Decided before paint: the overlay is up from the first frame. */
   :global(html[data-intro='play']) .op[hidden] { display: block !important; }
+
+  /* First visit: the band sweeps over the hero and leaves. Clicks go through it. */
+  .op-sweep { display: none; position: fixed; inset: var(--header-height) 0 0; z-index: 19; overflow: hidden; pointer-events: none; }
+  :global(html[data-intro='wipe']) .op-sweep { display: block; }
+  .op-sweep__band {
+    position: absolute; inset: -10% auto -10% 0; width: 62vw; display: grid; place-items: center;
+    background: linear-gradient(90deg, rgb(var(--blue)) 0 8%, rgb(var(--yellow)) 8% 100%);
+    color: rgb(var(--c-ink)); font: 900 min(34vw, 46vh)/1 var(--font); letter-spacing: -0.06em;
+    transform: translate3d(-30%, 0, 0) skewX(var(--skew)); animation: op-sweep 1.2s var(--ease) both;
+  }
+  .op-sweep__band b { font-weight: inherit; white-space: nowrap; }
+  .op-sweep__band i { font-style: normal; color: rgb(var(--c-blue)); }
+  @keyframes op-sweep { to { transform: translate3d(200%, 0, 0) skewX(var(--skew)); } }
 
   /* Pre-roll: the video's opening frame while the first photo loads. */
   .op__pre { position: absolute; inset: 0; background: rgb(var(--c-ink)); }
@@ -294,11 +313,11 @@ const [given = 'Faris', family = 'Aziz'] = name.split(/\s+/);
     await Promise.all([wait(300), Promise.race([fonts, wait(700)])]);
   }
 
-  /** Not eligible: the overlay never shows; clear the mode once the hero has risen in. */
-  function settle(el: HTMLElement) {
+  /** No full opener: clear the mode once the sweep or the hero's rise has finished. */
+  function settle(el: HTMLElement, ms: number) {
     el.hidden = true;
     document.querySelectorAll<HTMLElement>('[data-replay-intro]').forEach((a) => (a.hidden = false));
-    window.setTimeout(() => document.documentElement.removeAttribute('data-intro'), 700);
+    window.setTimeout(() => document.documentElement.removeAttribute('data-intro'), ms);
   }
 
   function init() {
@@ -316,7 +335,7 @@ const [given = 'Faris', family = 'Aziz'] = name.split(/\s+/);
     }
     // Only on a full load of `/` (the inline script already checked); never on a route change.
     if (!isFirst || !initialLoadWasHome()) return;
-    if (mode === 'skip') return settle(el);
+    if (mode === 'skip' || mode === 'wipe') return settle(el, mode === 'wipe' ? 1300 : 700);
     if (mode === 'play') void ready().then(() => play(el));
   }
 
