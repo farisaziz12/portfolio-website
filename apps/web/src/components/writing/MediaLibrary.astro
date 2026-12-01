@@ -30,7 +30,6 @@ const topics = TOPICS.filter((t) => items.some((i) => i.topic === t.value)).map(
 const ext = (i: WritingItem) => (i.isInternal ? {} : { target: '_blank', rel: 'noopener noreferrer' });
 const track = (i: WritingItem) => (i.isInternal ? 'writing-read' : `writing-${i.format}`);
 const topicOf = (i: WritingItem) => (i.topic ? TOPIC_SHORT[i.topic] : undefined);
-const where = (i: WritingItem) => (i.isInternal ? 'On this site' : i.source);
 const meta = (...parts: (string | undefined | null | false)[]) => parts.filter(Boolean).join(' · ');
 ---
 
@@ -55,12 +54,11 @@ const meta = (...parts: (string | undefined | null | false)[]) => parts.filter(B
                   <SanityImg image={i.image} alt="" ratio={16 / 9} widths={[480, 800, 1200]} sizes={n === 0 ? '(max-width: 960px) 100vw, 50vw' : '(max-width: 720px) 100vw, 33vw'} class="la__img" />
                 )}
                 <span class="la__body">
-                  <span class="la__src">{meta(where(i), i.sourceNote)}</span>
+                  <span class="la__src">{meta(topicOf(i), i.isInternal ? null : i.source, monthYear(i.date))}</span>
                   <span class="la__title">{i.title}</span>
                   {i.excerpt && <span class="la__ex">{i.excerpt}</span>}
                   <span class="la__foot">
-                    <span class="la__meta">{meta(monthYear(i.date), topicOf(i))}</span>
-                    <span class="la__act">{writingAction(i)}</span>
+                    <span class="la__act">{writingAction(i)}{!i.isInternal && ` on ${i.source}`}</span>
                   </span>
                 </span>
                 {!i.isInternal && <span class="sr-only"> (opens in a new tab)</span>}
@@ -76,20 +74,18 @@ const meta = (...parts: (string | undefined | null | false)[]) => parts.filter(B
             <li class="lib__cell" data-filter-item data-format={i.format} data-topic={i.topic ?? ''}>
               <a href={i.href} class="lp" data-track={track(i)} {...ext(i)}>
                 {i.image?.asset ? (
-                  <SanityImg image={i.image} alt="" widths={[320, 480, 640]} sizes="160px" class="lp__art" />
+                  <SanityImg image={i.image} alt="" widths={[320, 480, 640]} sizes="180px" class="lp__art" />
                 ) : i.artworkUrl ? (
                   <img src={i.artworkUrl} alt="" width="160" height="160" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="lp__art" />
                 ) : (
                   <span class="lp__tile" aria-hidden="true"><Icon name="listen" size={22} /></span>
                 )}
                 <span class="lp__body">
-                  <span class="lp__show">{meta(i.source, i.sourceNote)}</span>
                   <span class="lp__title">{i.title}</span>
-                  {i.excerpt && <span class="lp__ex">{i.excerpt}</span>}
-                  <span class="lp__meta">{meta(monthYear(i.date), i.minutes ? `${i.minutes} min` : null, topicOf(i))}</span>
+                  <span class="lp__meta">{meta(i.source, i.sourceNote, topicOf(i), monthYear(i.date), i.minutes ? `${i.minutes} min` : null)}</span>
+                  <span class="lp__do">{writingAction(i)}</span>
                 </span>
-                <span class="lp__act" aria-hidden="true"><Icon name="play" size={12} /></span>
-                <span class="sr-only"> Listen (opens in a new tab)</span>
+                <span class="sr-only"> (opens in a new tab)</span>
               </a>
             </li>
           ))}
@@ -137,8 +133,8 @@ const meta = (...parts: (string | undefined | null | false)[]) => parts.filter(B
   .lib__cell { min-width: 0; display: flex; }
   .lib__cell > a { flex: 1; min-width: 0; }
 
-  /* Articles: the newest one full width, the rest a three-column grid. */
-  .lib__grid--articles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Articles: the newest one full width, the rest four across. */
+  .lib__grid--articles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .lib__cell--lead { grid-column: 1 / -1; }
   .la {
     position: relative; display: flex; flex-direction: column; overflow: hidden; text-decoration: none; color: rgb(var(--text));
@@ -147,11 +143,10 @@ const meta = (...parts: (string | undefined | null | false)[]) => parts.filter(B
   .la:hover { border-color: rgb(var(--yellow)); }
   .la :global(.la__img) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
   .la__body { position: relative; flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; background: rgb(var(--surface)); }
-  .la__src { font-size: 11.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgb(var(--accent-text)); }
-  .la__title { font-size: 21px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; text-wrap: balance; }
+  .la__src { font-size: 14px; line-height: 1.4; font-weight: 700; color: rgb(var(--accent-text)); }
+  .la__title { font-size: 19px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; text-wrap: balance; }
   .la__ex { font-size: 14.5px; line-height: 1.5; color: rgb(var(--text-muted)); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .la__foot { margin-top: auto; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  .la__meta { font-size: 12.5px; color: rgb(var(--text-faint)); }
   .la__act { flex: none; font-size: 13px; font-weight: 800; color: rgb(var(--text)); white-space: nowrap; }
   .la:hover .la__act { color: rgb(var(--accent-text)); }
   /* The lead card: bigger type; without a cover it gets the band edge so it still reads as the lead. */
@@ -162,28 +157,24 @@ const meta = (...parts: (string | undefined | null | false)[]) => parts.filter(B
   .la--lead:not(.la--img)::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--band-v); }
   .la--lead.la--img { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .la--lead .la__body { justify-content: center; }
+  .la--lead .la__foot { margin-top: 0; }
   .la--lead.la--img :global(.la__img) { height: 100%; }
 
   /* Podcasts: episode cards, show first, play button on the right. */
   .lib__grid--podcasts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lp {
-    display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; gap: 18px; align-items: start; padding: 18px 20px;
+    display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 18px; align-items: center; padding: 16px;
     text-decoration: none; color: rgb(var(--text)); background: rgb(var(--surface));
     border: 1px solid rgb(var(--hairline)); border-radius: var(--radius-card); transition: border-color 0.15s;
   }
   .lp:hover { border-color: rgb(var(--yellow)); }
-  .lp :global(.lp__art) { display: block; width: 160px; height: auto; max-height: 160px; object-fit: contain; /* natural aspect ratio, never cropped */ border-radius: var(--radius-card); border: 1px solid rgb(var(--hairline)); box-sizing: border-box; }
-  .lp__tile { width: 160px; aspect-ratio: 16 / 9; border-radius: var(--radius-card); display: grid; place-items: center; background: rgb(var(--yellow)); color: rgb(var(--c-ink)); }
+  .lp :global(.lp__art) { display: block; width: 180px; height: auto; max-height: 130px; object-fit: contain; /* natural aspect ratio, never cropped */ border-radius: var(--radius-card); border: 1px solid rgb(var(--hairline)); box-sizing: border-box; }
+  .lp__tile { width: 180px; aspect-ratio: 16 / 9; border-radius: var(--radius-card); display: grid; place-items: center; background: rgb(var(--yellow)); color: rgb(var(--c-ink)); }
   .lp__body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .lp__show { font-size: 11.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgb(var(--accent-text)); }
-  .lp__title { font-size: 17.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; text-wrap: pretty; }
-  .lp__ex { font-size: 14px; line-height: 1.45; color: rgb(var(--text-muted)); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .lp__meta { font-size: 12.5px; color: rgb(var(--text-faint)); }
-  .lp__act {
-    align-self: center; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; padding-left: 2px; box-sizing: border-box;
-    border: 2px solid rgb(var(--accent-text)); color: rgb(var(--accent-text)); transition: background-color 0.15s, color 0.15s, border-color 0.15s;
-  }
-  .lp:hover .lp__act { background: rgb(var(--yellow)); border-color: rgb(var(--yellow)); color: rgb(var(--on-yellow)); }
+  .lp__title { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; text-wrap: pretty; }
+  .lp__meta { font-size: 14px; line-height: 1.45; color: rgb(var(--text-muted)); }
+  .lp__do { font-size: 14px; font-weight: 700; }
+  .lp:hover .lp__title { color: rgb(var(--accent-text)); }
 
   /* Video: thumbnails. */
   .lib__grid--video { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -221,8 +212,8 @@ const meta = (...parts: (string | undefined | null | false)[]) => parts.filter(B
     .lib__sec { padding-top: 32px; }
     .lib__grid--articles, .lib__grid--video { grid-template-columns: minmax(0, 1fr); }
     .la--lead .la__body { padding: 22px 22px; }
-    .lp { grid-template-columns: 112px minmax(0, 1fr); gap: 14px; padding: 16px; }
-    .lp__tile, .lp :global(.lp__art) { width: 112px; max-height: 112px; }
-    .lp__act { display: none; }
+    .lp { grid-template-columns: 124px minmax(0, 1fr); gap: 14px; padding: 14px; }
+    .lp__tile, .lp :global(.lp__art) { width: 124px; max-height: 124px; }
+    .lp__title { font-size: 17px; }
   }
 </style>

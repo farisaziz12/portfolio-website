@@ -1,11 +1,12 @@
 ---
 /**
- * The /events archive as the back of a tour shirt: one block per year, every
- * edition as CITY + event name + date. Stage appearances (talk or workshop)
- * are bright; hosting and attending are dim. "On stage / Everything"
- * narrows it client-side (?show=stage keeps it shareable).
+ * The /events archive: one block per year, every edition as date, event name
+ * and city. Stage appearances (talk or workshop) are bright; hosting and
+ * attending are dim and labelled. Opens on "On stage"; "Everything" shows
+ * the rest (?show=all keeps it shareable). Without JS everything shows.
  */
 import { bucketBadge, eventCity, flagFor, isOnStage } from '../../lib/events-view';
+import { eventShortName } from '../../lib/talks';
 import { dayMonth, primarySession, yearOf, type EventEdition } from '../../lib/sanity/v3';
 
 interface Props {
@@ -20,11 +21,8 @@ for (const e of events) {
   if (g) g.events.push(e);
   else years.push({ year: y, events: [e] });
 }
-const line = (e: EventEdition) => {
-  const stage = isOnStage(e);
-  const role = stage ? '' : bucketBadge(primarySession(e)?.bucket);
-  return [role, e.title, dayMonth(e.date)].filter(Boolean).join(' · ');
-};
+const role = (e: EventEdition) => (isOnStage(e) ? '' : bucketBadge(primarySession(e)?.bucket));
+const name = (e: EventEdition) => eventShortName(e);
 ---
 
 <div class="tour" data-tour data-show="all">
@@ -47,8 +45,9 @@ const line = (e: EventEdition) => {
         {g.events.map((e) => (
           <li data-stage={isOnStage(e) ? '1' : '0'}>
             <a href={`/events/${e.slug}`} class:list={['tour__item', { 'tour__item--dim': !isOnStage(e) }]}>
+              <span class="tour__date">{dayMonth(e.date)}</span>
+              <span class="tour__name">{name(e)}{role(e) && <span class="tour__role">{role(e)}</span>}</span>
               <span class="tour__city">{flagFor(e) && <span class="tour__flag" aria-hidden="true">{flagFor(e)}</span>}{eventCity(e)}</span>
-              <span class="tour__line">{line(e)}</span>
             </a>
           </li>
         ))}
@@ -65,21 +64,21 @@ const line = (e: EventEdition) => {
     toggle.dataset.ready = '1';
     toggle.hidden = false;
     const apply = (show: string, push: boolean) => {
-      const value = show === 'stage' ? 'stage' : 'all';
+      const value = show === 'all' ? 'all' : 'stage';
       root.dataset.show = value;
       toggle.querySelectorAll<HTMLButtonElement>('[data-show]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === value)));
       if (push) {
         const url = new URL(location.href);
-        if (value === 'all') url.searchParams.delete('show');
+        if (value === 'stage') url.searchParams.delete('show');
         else url.searchParams.set('show', value);
         history.replaceState(history.state, '', url);
       }
     };
     toggle.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-show]');
-      if (btn) apply(btn.dataset.show ?? 'all', true);
+      if (btn) apply(btn.dataset.show ?? 'stage', true);
     });
-    apply(new URL(location.href).searchParams.get('show') ?? 'all', false);
+    apply(new URL(location.href).searchParams.get('show') ?? 'stage', false);
   }
   initTour();
   document.addEventListener('astro:page-load', initTour);
@@ -100,20 +99,20 @@ const line = (e: EventEdition) => {
   .tour__toggle > button { min-height: 40px; }
 
   .tour__year { padding-top: 48px; scroll-margin-top: var(--scroll-offset); }
-  .tour__num { font-size: clamp(72px, 12vw, 150px); font-weight: 900; letter-spacing: -0.06em; line-height: 0.8; color: rgb(var(--text-faint)); padding-bottom: 28px; }
-  .tour__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 22px 24px; }
+  .tour__num { font-size: clamp(26px, 3vw, 30px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; padding-bottom: 14px; }
+  .tour__grid { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid rgb(var(--hairline)); }
   .tour[data-show='stage'] li[data-stage='0'] { display: none; }
-  .tour__item { display: flex; flex-direction: column; gap: 4px; min-height: 44px; color: rgb(var(--text)); text-decoration: none; }
-  .tour__city { font-size: 16px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.1; overflow-wrap: anywhere; transition: color 0.15s; }
-  .tour__flag { margin-right: 6px; font-size: 15px; letter-spacing: 0; }
-  .tour__item--dim .tour__flag { opacity: 0.6; }
-  .tour__line { font-size: 12.5px; line-height: 1.35; color: rgb(var(--text-faint)); }
-  .tour__item--dim .tour__city { color: rgb(var(--text-faint)); }
-  .tour__item:hover .tour__city { color: rgb(var(--accent-text)); }
+  .tour__item { display: grid; grid-template-columns: 110px minmax(0, 1fr) minmax(140px, 260px); gap: 4px 24px; align-items: baseline; padding: 11px 0; border-top: 1px solid rgb(var(--hairline)); font-size: 16px; line-height: 1.4; color: rgb(var(--text)); text-decoration: none; }
+  .tour__date, .tour__city { color: rgb(var(--text-muted)); }
+  .tour__name { font-weight: 700; transition: color 0.15s; }
+  .tour__role { margin-left: 10px; font-size: 13px; font-weight: 600; color: rgb(var(--text-faint)); }
+  .tour__flag { margin-right: 8px; }
+  .tour__item--dim .tour__name { color: rgb(var(--text-muted)); font-weight: 600; }
+  .tour__item:hover .tour__name { color: rgb(var(--accent-text)); }
 
   @media (max-width: 720px) {
     .tour__year { padding-top: 36px; }
-    .tour__num { padding-bottom: 18px; }
-    .tour__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
+    .tour__item { grid-template-columns: 80px minmax(0, 1fr); gap: 2px 16px; }
+    .tour__city { grid-column: 2; }
   }
 </style>

@@ -1,0 +1,57 @@
+---
+/** One next step inside a long article: a talk with a recording, else a related piece. */
+import SanityImg from '../v3/SanityImg.astro';
+import { writingAction, youtubeThumb, type TalkWithHistory, type WritingItem } from '../../lib/sanity/v3';
+import { eventWithYear } from '../../lib/talks';
+
+interface Props {
+  talk?: TalkWithHistory;
+  item?: WritingItem;
+}
+const { talk, item } = Astro.props;
+const at = talk?.recording?.event;
+const next = talk
+  ? {
+      kicker: ['Related talk', talk.duration ? `${talk.duration} min` : null].filter(Boolean).join(' · '),
+      title: talk.title,
+      action: at ? `Watch it from ${eventWithYear(at)}` : 'Watch the talk',
+      href: `/talks/${talk.slug}#recording`,
+      image: talk.thumbnail,
+      thumb: youtubeThumb(talk.recording?.url),
+      external: false,
+    }
+  : item
+    ? { kicker: 'Read or watch next', title: item.title, action: writingAction(item), href: item.href, image: item.image, thumb: item.artworkUrl, external: !item.isInternal }
+    : undefined;
+---
+
+{next && (
+  <aside class="anext" aria-label={next.kicker}>
+    <a href={next.href} class="ds-card ds-card--link anext__card" data-track="article-next-inline" {...(next.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+      {next.image?.asset ? (
+        <SanityImg image={next.image} alt="" ratio={16 / 9} widths={[240, 480, 700]} sizes="(max-width: 560px) 100vw, 190px" class="anext__img" />
+      ) : (
+        next.thumb && <img src={next.thumb} alt="" width="480" height="270" loading="lazy" decoding="async" class="anext__img" />
+      )}
+      <span class="anext__body">
+        <span class="ds-kicker">{next.kicker}</span>
+        <span class="anext__title">{next.title}</span>
+        <span class="anext__act">{next.action}</span>
+      </span>
+    </a>
+  </aside>
+)}
+
+<style>
+  .anext__card { display: flex; gap: 20px; align-items: center; padding: 16px; overflow: hidden; }
+  .anext__card :global(.anext__img) { flex: none; width: 190px; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-btn); }
+  .anext__body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .anext__title { font-size: 20px; line-height: 1.2; letter-spacing: -0.03em; font-weight: 800; color: rgb(var(--text)); text-wrap: balance; }
+  .anext__card:hover .anext__title { color: rgb(var(--accent-text)); }
+  .anext__act { align-self: flex-start; font-size: 15px; font-weight: 700; color: rgb(var(--text)); border-bottom: 2px solid rgb(var(--yellow)); }
+  @media (max-width: 560px) {
+    .anext__card { flex-direction: column; align-items: stretch; padding: 0; gap: 0; }
+    .anext__card :global(.anext__img) { width: 100%; border-radius: 0; }
+    .anext__body { padding: 18px; }
+  }
+</style>

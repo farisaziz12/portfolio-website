@@ -10,12 +10,14 @@ import SanityImg from '../../components/v3/SanityImg.astro';
 import PortableTextRenderer from '../../components/blog/PortableTextRenderer.astro';
 import TableOfContents from '../../components/blog/TableOfContents.astro';
 import Corrections from '../../components/blog/Corrections.astro';
+import ArticleMore from '../../components/blog/ArticleMore.astro';
+import ArticleNext from '../../components/blog/ArticleNext.astro';
 import ArticleInvite from '../../components/blog/ArticleInvite.astro';
 import ArticleFoot from '../../components/blog/ArticleFoot.astro';
 import { TOPIC_SHORT } from 'shared';
 import type { PortableTextBlock, ArbitraryTypedObject } from '@portabletext/types';
-import { getWriting, fullDate } from '../../lib/sanity/v3';
-import { getWritingPost } from '../../lib/writing-post';
+import { getTalks, getWriting, fullDate } from '../../lib/sanity/v3';
+import { getWritingPost, nextStepIndex } from '../../lib/writing-post';
 import { breadcrumbs, SITE } from '../../lib/seo';
 
 export async function getStaticPaths() {
@@ -24,7 +26,7 @@ export async function getStaticPaths() {
 }
 
 const { slug } = Astro.params as { slug: string };
-const [post, writing] = await Promise.all([getWritingPost(slug), getWriting()]);
+const [post, writing, talks] = await Promise.all([getWritingPost(slug), getWriting(), getTalks()]);
 if (!post) return Astro.redirect('/blog');
 
 const item = writing.find((i) => i.href === `/blog/${slug}`);
@@ -32,6 +34,11 @@ const minutes = post.minutes ?? item?.minutes;
 const related = writing
   .filter((i) => i.href !== `/blog/${slug}` && i.topic === post.topic)
   .slice(0, post.relatedTalk || post.relatedEvent ? 2 : 3);
+const talk = post.relatedTalk && talks.find((t) => t._id === post.relatedTalk!._id);
+// Long posts get one next step inside: the related talk if it can be watched, else a related piece.
+const body = post.body as (PortableTextBlock | ArbitraryTypedObject)[];
+const splitAt = nextStepIndex(post.body);
+const inlineTalk = talk?.recording ? talk : undefined;
 const url = `${SITE}/blog/${slug}`;
 const cover = post.coverImage?.asset ? post.coverImage : undefined;
 const caption = cover ? [cover.caption || cover.alt, cover.credit ? `Photo: ${cover.credit}` : ''].filter(Boolean).join(' · ') : '';
@@ -96,13 +103,23 @@ const description = (post.seoDescription || post.excerpt || `${post.title}, by F
         </figure>
       )}
 
-      <TableOfContents body={post.body as (PortableTextBlock | ArbitraryTypedObject)[]} />
+      <TableOfContents body={body} />
 
-      <PortableTextRenderer value={post.body as (PortableTextBlock | ArbitraryTypedObject)[]} />
+      {splitAt > 0 ? (
+        <>
+          <PortableTextRenderer value={body.slice(0, splitAt)} />
+          <ArticleNext talk={inlineTalk} item={related[0]} />
+          <PortableTextRenderer value={body.slice(splitAt)} />
+        </>
+      ) : (
+        <PortableTextRenderer value={body} />
+      )}
 
-      <ArticleInvite talk={post.relatedTalk} />
+      <ArticleMore talk={talk} event={post.relatedEvent} related={related} />
 
-      <ArticleFoot post={post} url={url} related={related} />
+      <ArticleInvite talk={post.relatedTalk} cfpChat={post.offerCfpChat} />
+
+      <ArticleFoot title={post.title} url={url} />
     </article>
   </div>
 </BaseLayout>
