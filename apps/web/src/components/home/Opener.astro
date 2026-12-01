@@ -77,7 +77,7 @@ const [given = 'Faris', family = 'Aziz'] = name.split(/\s+/);
     }
   })();
 </script>
-<div class="op-sweep" aria-hidden="true"><span class="op-sweep__band">{given.charAt(0)}<i>.</i></span></div>
+<div class="op-sweep" aria-hidden="true"><span class="op-sweep__band"><b>{given.charAt(0)}<i>.</i></b></span></div>
 <div class="op" data-opener hidden>
   <div class="op__pre" aria-hidden="true">
     <div class="op__pre-mark">{given.charAt(0)}<span>.</span></div>
@@ -132,6 +132,7 @@ const [given = 'Faris', family = 'Aziz'] = name.split(/\s+/);
     color: rgb(var(--c-ink)); font: 900 min(34vw, 46vh)/1 var(--font); letter-spacing: -0.06em;
     transform: translate3d(-30%, 0, 0) skewX(var(--skew)); animation: op-sweep 1.2s var(--ease) both;
   }
+  .op-sweep__band b { font-weight: inherit; white-space: nowrap; }
   .op-sweep__band i { font-style: normal; color: rgb(var(--c-blue)); }
   @keyframes op-sweep { to { transform: translate3d(200%, 0, 0) skewX(var(--skew)); } }
 
