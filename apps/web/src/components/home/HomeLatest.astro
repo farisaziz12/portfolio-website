@@ -86,7 +86,7 @@ const technicalAt = technical?.recording?.event;
   .hl__grid--one { grid-template-columns: 1fr; }
   .hl__side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .hl__article { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
-  .hl__article :global(.hl__photo) { display: block; width: 100%; height: 380px; object-fit: cover; object-position: var(--fp, 50% 30%); }
+  .hl__article :global(.hl__photo) { display: block; width: 100%; flex: 1 1 380px; min-height: 380px; height: 0; object-fit: cover; object-position: var(--fp, 50% 30%); }
   .hl__body { display: flex; flex-direction: column; gap: 8px; padding: 24px; }
   .hl__title { font-size: clamp(24px, 2.4vw, 30px); line-height: 1.07; letter-spacing: -0.04em; font-weight: 800; text-wrap: balance; }
   .hl__text { font-size: 16px; line-height: 1.5; color: rgb(var(--text-muted)); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -105,7 +105,7 @@ const technicalAt = technical?.recording?.event;
   .hl__tech { margin: 20px 0 0; font-size: 16px; line-height: 1.5; color: rgb(var(--text-muted)); }
   @media (max-width: 960px) {
     .hl__grid { grid-template-columns: 1fr; }
-    .hl__article :global(.hl__photo) { height: auto; aspect-ratio: 16 / 9; }
+    .hl__article :global(.hl__photo) { flex: none; min-height: 0; height: auto; aspect-ratio: 16 / 9; }
     .hl__rec { min-height: 0; }
   }
   @media (max-width: 480px) {
