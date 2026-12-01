@@ -15,6 +15,7 @@ export const GET: APIRoute = async ({ props }) => {
   const [catalogue, writing, profile] = await Promise.all([getCatalogueTalks(), getWriting(), getProfile()]);
   const status = talkStatus(talk);
   const retired = status !== 'current' || !catalogue.some((c) => c._id === talk._id);
+  const next = status === 'upcoming' ? talk.nextDelivery?.event : undefined;
   const versions = [...talk.versions].reverse();
   const podcasts = writing.filter((w) => w.format === 'podcast' && w.relatedTalk?._id === talk._id);
 
@@ -34,7 +35,7 @@ export const GET: APIRoute = async ({ props }) => {
     lengthLabel(talk) ? `Length: ${lengthLabel(talk)}` : null,
     talk.level ? `Level: ${talk.level}` : null,
     `Delivered: ${talk.deliveredCount}×`,
-    status === 'earlier' ? 'Status: earlier version, replaced by a newer one' : status === 'retired' ? 'Status: no longer booked' : null,
+    next ? `Status: coming up at ${eventShortName(next)}, ${fullDate(next.date)}` : status === 'earlier' ? 'Status: earlier version, replaced by a newer one' : status === 'retired' ? 'Status: no longer booked' : null,
     talk.versions.length > 1 ? `Versions: ${talk.versions.length}` : null,
   ].filter(Boolean);
 
@@ -43,7 +44,7 @@ export const GET: APIRoute = async ({ props }) => {
     ``,
     `> Conference talk by Faris Aziz. ${facts.join(' · ')}.${retired ? ` Current catalogue: ${SITE}/talks.md` : ` Book it: ${SITE}${inviteHref(talk)}`}`,
     ``,
-    retired && talk.versionNotes ? `${talk.versionNotes}\n` : '',
+    retired && !next && talk.versionNotes ? `${talk.versionNotes}\n` : '',
     talk.abstract || talk.summary ? `## The premise\n\n${talk.abstract || talk.summary}\n` : '',
     talk.audience ? `## Who it's for\n\n${talk.audience}\n` : '',
     talk.takeaways.length ? `## You leave with\n\n${talk.takeaways.map((k) => `- ${k}`).join('\n')}\n` : '',

@@ -105,6 +105,11 @@ describe('withMarkdownNegotiation', () => {
     assert.deepEqual([r.dest, r.status], ['/404.md', 404]);
   });
 
+  it('serves the HTML 404 page at /404, so it never reaches the on-demand handler', () => {
+    const r = route(routes, '/404', HTML);
+    assert.deepEqual([r.dest, r.status], ['/404.html', 404]);
+  });
+
   it('serves /404.md as a 404, never a 200', () => {
     assert.equal(route(routes, '/404.md', HTML).status, 404);
   });

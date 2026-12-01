@@ -2,9 +2,11 @@
 /**
  * CMS short redirects: /survive → /workshops/attend/<token>
  * Static routes (about, talks, …) take precedence; this only catches leftovers.
+ * Anything that isn't a short path gets the 404 page, at the URL that was asked for.
  */
 export const prerender = false
 
+import NotFound from '../components/shared/NotFound.astro'
 import { sanityFetch } from '../lib/sanity/client'
 import { workshopInstanceByShortPathQuery } from '../lib/sanity/workshop-queries'
 import { normalizeWorkshopShortPath } from 'shared'
@@ -14,23 +16,21 @@ interface ShortPathHit {
   shortPath: string
 }
 
-const raw = Astro.params.shortPath
-const shortPath = normalizeWorkshopShortPath(raw)
+const shortPath = normalizeWorkshopShortPath(Astro.params.shortPath)
 
-if (!shortPath) {
-  return Astro.redirect('/404')
-}
-
-const hit = await sanityFetch<ShortPathHit | null>(
-  workshopInstanceByShortPathQuery,
-  { shortPath },
-  { cdn: false }
-).catch(() => null)
-
-if (!hit?.token) {
-  return Astro.redirect('/404')
-}
+const hit = shortPath
+  ? await sanityFetch<ShortPathHit | null>(workshopInstanceByShortPathQuery, { shortPath }, { cdn: false }).catch(() => null)
+  : null
 
 Astro.response.headers.set('Cache-Control', 'private, no-store')
-return Astro.redirect(`/workshops/attend/${hit.token}`, 302)
+Astro.response.headers.set('Vary', 'Accept')
+
+if (hit?.token) return Astro.redirect(`/workshops/attend/${hit.token}`, 302)
+
+// Markdown clients get the Markdown 404 (routed at /404; see lib/markdown-negotiation.ts).
+if (Astro.request.headers.get('accept')?.includes('text/markdown')) return Astro.redirect('/404')
+
+Astro.response.status = 404
 ---
+
+<NotFound />

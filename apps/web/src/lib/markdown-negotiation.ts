@@ -30,6 +30,8 @@ export interface VercelRoute {
 
 /** Path of the markdown 404 body (src/pages/404.md.ts). */
 export const NOT_FOUND_MD = '/404.md';
+/** The prerendered HTML 404. */
+export const NOT_FOUND_HTML = '/404.html';
 /** Markdown mirror of `/` (src/pages/home.md.ts). */
 export const HOME_MD = '/home.md';
 
@@ -89,8 +91,9 @@ export function beforeFilesystemRoutes(pages: string[]): VercelRoute[] {
     ...groups.map((g): VercelRoute => ({ src: `^/(?:${g})/?$`, headers: { Vary: 'Accept' }, continue: true })),
     { src: '^/$', has: [ACCEPTS_MARKDOWN], dest: HOME_MD, headers: MARKDOWN_HEADERS },
     ...groups.map((g): VercelRoute => ({ src: `^/(${g})/?$`, has: [ACCEPTS_MARKDOWN], dest: '/$1.md', headers: MARKDOWN_HEADERS })),
-    // Short-path misses redirect to /404; keep that a Markdown 404 too.
+    // Markdown clients are sent to /404 by a short-path miss; HTML gets the static 404 page.
     { src: '^/404/?$', has: [ACCEPTS_MARKDOWN], dest: NOT_FOUND_MD, status: 404, headers: MARKDOWN_HEADERS },
+    { src: '^/404/?$', dest: NOT_FOUND_HTML, status: 404, headers: { Vary: 'Accept' } },
     // The 404 body is never a 200, even when fetched by name.
     { src: `^${escapeRegex(NOT_FOUND_MD)}$`, dest: NOT_FOUND_MD, status: 404, headers: MARKDOWN_HEADERS },
   ];

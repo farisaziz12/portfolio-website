@@ -41,6 +41,9 @@ export default defineConfig({
         /^\/api\/.+/,
         /^\/admin(\/.*)?$/,
         /^\/workshops\/attend\/.+/,
+        // Answers per request: a cached miss would hide a new short path for hours.
+        '/[shortPath]',
+        '/[shortPath]/',
       ],
     },
   }),

@@ -1,7 +1,7 @@
 /** Catalogue order and "new" detection (lib/talks.ts). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { byPopularity, deliveryYears, isNewTalk, talkSortKeys } from './talks';
+import { byPopularity, deliveryYears, isNewTalk, talkSortKeys, talkStatus } from './talks';
 import type { TalkWithHistory } from './sanity/v3';
 
 const past = (date: string) => ({ event: { date, isUpcoming: false } });
@@ -49,4 +49,13 @@ test('deliveryYears: past only, newest first, one per event, grouped by year, ca
   const capped = deliveryYears(t, 2);
   assert.deepEqual(capped.years.map((g) => g.year), [2026]);
   assert.equal(capped.earlier, 2);
+});
+
+test('talkStatus: a talk with a future date is never retired or an earlier version', () => {
+  const nextDelivery = soon('2026-12-07') as unknown as TalkWithHistory['nextDelivery'];
+  assert.equal(talkStatus({ isCurrent: true, isBookable: false, nextDelivery }), 'upcoming');
+  assert.equal(talkStatus({ isCurrent: false, isBookable: false, nextDelivery }), 'upcoming');
+  assert.equal(talkStatus({ isCurrent: true, isBookable: true, nextDelivery }), 'current');
+  assert.equal(talkStatus({ isCurrent: false, isBookable: true }), 'earlier');
+  assert.equal(talkStatus({ isCurrent: true, isBookable: false }), 'retired');
 });
