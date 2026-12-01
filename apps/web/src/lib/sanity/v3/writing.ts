@@ -120,9 +120,10 @@ function hostLabel(url: string): string {
   }
 }
 
-/** "Read · 4 min" / "Listen" / "Watch" */
-export function writingAction(item: Pick<WritingItem, 'format' | 'minutes'>): string {
+/** "Read · 4 min" / "Listen" / "Watch" (a podcast on YouTube is watched). */
+export function writingAction(item: Pick<WritingItem, 'format' | 'minutes' | 'href'>): string {
+  const onYouTube = /^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(item.href);
+  if (item.format === 'video' || (item.format === 'podcast' && onYouTube)) return 'Watch';
   if (item.format === 'podcast') return 'Listen';
-  if (item.format === 'video') return 'Watch';
   return item.minutes ? `Read · ${item.minutes} min` : 'Read';
 }

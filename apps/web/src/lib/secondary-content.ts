@@ -22,6 +22,11 @@ export interface Project {
   links: { liveUrl?: string; githubUrl?: string; npmUrl?: string };
   featured: boolean;
   date?: string;
+  challenges?: string;
+  decision?: string;
+  /** Schema stores text; older documents stored a list. Normalised to a list. */
+  outcomes: string[];
+  relatedTalkId?: string;
 }
 
 export interface ProjectScreenshot {
@@ -33,25 +38,39 @@ export interface ProjectScreenshot {
 export interface ProjectDetail extends Project {
   role?: string;
   longDescription: unknown[];
-  challenges?: string;
-  /** Schema stores text; older documents stored a list. Normalised to a list. */
-  outcomes: string[];
   screenshots: ProjectScreenshot[];
 }
 
 const PROJECT_FIELDS = `_id, title, "slug": slug.current, description, category, "technologies": coalesce(technologies, []),
-  "image": image${IMAGE}, "links": coalesce(links, {}), "featured": featured == true, date`;
+  "image": image${IMAGE}, "links": coalesce(links, {}), "featured": featured == true, date,
+  challenges, decision, outcomes, "relatedTalkId": relatedTalk._ref`;
 
 export const projectsQuery = groq`*[_type == "project" && defined(slug.current)] | order(coalesce(featured, false) desc, date desc) { ${PROJECT_FIELDS} }`;
 
 export const projectBySlugQuery = groq`*[_type == "project" && slug.current == $slug][0] {
-  ${PROJECT_FIELDS}, role, "longDescription": coalesce(longDescription, []), challenges, outcomes,
+  ${PROJECT_FIELDS}, role, "longDescription": coalesce(longDescription, []),
   "screenshots": coalesce(screenshots[]{ _key, _type, asset, hotspot, crop, alt, caption, title, description,
     "dimensions": asset->metadata.dimensions, "image": image${IMAGE} }, [])
 }`;
 
 export function getProjects(): Promise<Project[]> {
-  return memo('secondary:projects', () => load<Project[]>(projectsQuery, []));
+  return memo('secondary:projects', async () =>
+    (await load<RawProject[]>(projectsQuery, [])).map((p) => ({ ...p, outcomes: outcomeList(p.outcomes) })),
+  );
+}
+
+/** Projects with the editor's selected work first (else featured, newest first). */
+export function orderProjects(projects: Project[], selectedIds: string[]): { selected: Project[]; rest: Project[] } {
+  const picked = selectedIds.map((id) => projects.find((p) => p._id === id)).filter((p): p is Project => Boolean(p));
+  const selected = picked.length ? picked : projects.filter((p) => p.featured);
+  return { selected, rest: projects.filter((p) => !selected.includes(p)) };
+}
+
+type RawProject = Omit<Project, 'outcomes'> & { outcomes?: string | string[] | null };
+
+function outcomeList(raw: RawProject['outcomes']): string[] {
+  if (Array.isArray(raw)) return raw.filter(Boolean);
+  return (raw ?? '').split(/\n+/).map((s) => s.replace(/^[-*•]\s*/, '').trim()).filter(Boolean);
 }
 
 interface RawShot extends SanityImage {
@@ -62,22 +81,19 @@ interface RawShot extends SanityImage {
 }
 
 export async function getProjectBySlug(slug: string): Promise<ProjectDetail | null> {
-  const raw = await load<(Project & { role?: string; longDescription?: unknown[]; challenges?: string; outcomes?: string | string[]; screenshots?: RawShot[] }) | null>(
+  const raw = await load<(RawProject & { role?: string; longDescription?: unknown[]; screenshots?: RawShot[] }) | null>(
     projectBySlugQuery,
     null,
     { slug }
   );
   if (!raw) return null;
-  const outcomes = Array.isArray(raw.outcomes)
-    ? raw.outcomes.filter(Boolean)
-    : (raw.outcomes ?? '').split(/\n+/).map((s) => s.replace(/^[-*•]\s*/, '').trim()).filter(Boolean);
   const screenshots = (raw.screenshots ?? [])
     .map((s) => {
       const image = s.image?.asset ? s.image : s;
       return { _key: s._key, image: { ...image, alt: image.alt || s.alt || s.title }, caption: s.caption || s.description || s.title };
     })
     .filter((s) => s.image.asset);
-  return { ...raw, longDescription: raw.longDescription ?? [], outcomes, screenshots };
+  return { ...raw, longDescription: raw.longDescription ?? [], outcomes: outcomeList(raw.outcomes), screenshots };
 }
 
 // ─── Service landing pages (/services/[slug]) ─────────────────────────────

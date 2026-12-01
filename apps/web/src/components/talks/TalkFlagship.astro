@@ -44,7 +44,7 @@ const next = upcomingLine(t);
     position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 28px;
     padding: 32px; border-radius: var(--radius-card); background: rgb(var(--yellow)); color: rgb(var(--c-ink));
   }
-  /* Decorative numeral, drawn from data-num so it isn't read out (as PosterCard). */
+  /* Decorative numeral, drawn from data-num so it isn't read out. */
   .tflag__num { position: absolute; right: -40px; top: -70px; font-size: 300px; font-weight: 900; line-height: 1; letter-spacing: -0.08em; color: rgb(var(--c-ink)); opacity: 0.07; pointer-events: none; }
   .tflag__num::before { content: attr(data-num); }
   .tflag__main { position: relative; display: flex; flex-direction: column; gap: 12px; max-width: 720px; }

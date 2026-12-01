@@ -31,8 +31,9 @@ export const GET: APIRoute = async ({ params }) => {
     ``,
     facts.length ? `${facts.join('\n')}\n` : '',
     long ? `## About\n\n${long}\n` : '',
-    p.challenges ? `## The hard part\n\n${p.challenges}\n` : '',
-    p.outcomes.length ? `## What came of it\n\n${p.outcomes.map((o) => `- ${o}`).join('\n')}\n` : '',
+    p.challenges ? `## The problem\n\n${p.challenges}\n` : '',
+    p.decision ? `## The decision\n\n${p.decision}\n` : '',
+    p.outcomes.length ? `## The result\n\n${p.outcomes.map((o) => `- ${o}`).join('\n')}\n` : '',
     `All projects: ${SITE}/projects`,
   ]
     .filter((l, i, a) => l !== '' || a[i - 1] !== '')

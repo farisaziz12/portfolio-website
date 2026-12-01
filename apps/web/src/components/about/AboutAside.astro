@@ -1,9 +1,8 @@
 ---
 /**
- * About's right column: the cream panel with the page's one Faris
- * illustration, the "In short" facts and the track-record links.
+ * About's right column: the two next steps (work, working together), the
+ * "In short" facts and the quieter links.
  */
-import Illustration from '../v3/Illustration.astro';
 import type { LabelledText, Profile } from '../../lib/sanity/v3';
 
 interface Props {
@@ -20,18 +19,24 @@ const elsewhere = [
   { label: 'YouTube', href: links.youtube },
 ].filter((l): l is { label: string; href: string } => Boolean(l.href));
 
-const record = [
-  { label: 'Projects', href: '/projects' },
-  { label: 'Track record', href: '/impact' },
-  { label: 'Gallery', href: '/gallery' },
+const next = [
+  { label: 'See the work', text: 'The ZurichJS Conf platform, payments and open source.', href: '/projects', track: 'about-work' },
+  { label: 'Work with me', text: 'Advisory, mentorship, talks and workshops.', href: '/services', track: 'about-services' },
+];
+const also = [
   { label: 'What people say', href: '/appreciation' },
+  { label: 'Gallery', href: '/gallery' },
+  { label: 'Bios for your event', href: '/press-kit' },
 ];
 ---
 
 <aside class="aside" aria-label="At a glance">
-  <div class="ds-panel aside__art">
-    <Illustration name="faris-thinking" width={240} />
-  </div>
+  {next.map((n) => (
+    <a href={n.href} class="ds-card ds-card--link aside__next" data-track={n.track}>
+      <span class="aside__nexttitle">{n.label}</span>
+      <span class="aside__nexttext">{n.text}</span>
+    </a>
+  ))}
 
   <section class="ds-card aside__box" aria-labelledby="in-short">
     <h2 id="in-short" class="aside__kicker">In short</h2>
@@ -58,30 +63,27 @@ const record = [
     </dl>
   </section>
 
-  <nav class="ds-card aside__box aside__record" aria-labelledby="more-about">
-    <h2 id="more-about" class="aside__kicker">More about me</h2>
-    <p class="aside__links">
-      {record.map((l, i) => (
-        <>
-          {i > 0 && <span aria-hidden="true"> · </span>}
-          <a href={l.href}>{l.label}</a>
-        </>
-      ))}
-    </p>
-  </nav>
-
+  <p class="aside__also">
+    Also:{' '}
+    {also.map((l, i) => (
+      <>
+        {i > 0 && <span aria-hidden="true"> · </span>}
+        <a href={l.href} class="ds-textlink">{l.label}</a>
+      </>
+    ))}
+  </p>
 </aside>
 
 <style>
   .aside { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-  .aside__art { display: flex; justify-content: center; padding: 24px; }
-  .aside__art :global(img) { width: 240px; max-width: 100%; height: auto; }
+  .aside__next { display: flex; flex-direction: column; gap: 6px; padding: 22px; }
+  .aside__nexttitle { font-size: 19px; line-height: 1.25; font-weight: 800; color: rgb(var(--text)); }
+  .aside__next:hover .aside__nexttitle { color: rgb(var(--accent-text)); }
+  .aside__nexttext { font-size: 15px; line-height: 1.5; color: rgb(var(--text-muted)); }
+  .aside__also { margin: 4px 0 0; font-size: 15px; line-height: 1.7; color: rgb(var(--text-muted)); }
   .aside__box { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
   .aside__kicker { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgb(var(--accent-text)); }
   .aside__dl { grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px; line-height: 1.5; }
   .aside__dl dd { min-width: 0; overflow-wrap: anywhere; }
   .aside__dl a { color: rgb(var(--text)); }
-  .aside__links { margin: 0; font-weight: 800; font-size: 16px; line-height: 1.3; }
-  .aside__links a { color: rgb(var(--text)); text-decoration: none; display: inline-block; padding-block: 4px; }
-  .aside__links a:hover { color: rgb(var(--accent-text)); }
 </style>

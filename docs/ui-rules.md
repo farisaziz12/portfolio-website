@@ -55,7 +55,7 @@ Nothing larger. **No shadows.** Separation is a hairline or a change of ground, 
 2. **Skewed panel**: `SkewHero` — yellow block at `skewX(-14deg)`, 8px blue edge, photo clipped in; stacks above
    the headline on phones.
 3. **Stripe rule**: `ds-stripe`, 8px dashed yellow beside quotes and list items.
-4. **Numbered posters**: `PosterCard`, huge 01/02/03 cropped off the card edge.
+4. **Yellow poster**: one per view, for the flagship talk or the latest recording (`TalkFlagship`, `HomeLatest`).
 5. **Giant faded name**: "Faris" at ~540px, 3.5% opacity behind the home hero (`aria-hidden`).
 
 Illustrations (`Illustration.astro`): used unmodified. Faris only on the cream invitation panel, at most once per

@@ -41,14 +41,14 @@ export default defineType({
 
     defineField({
       name: 'featured',
-      title: 'Featured (posters)',
+      title: 'Featured talk',
       type: 'array',
       group: 'featured',
-      description: 'Exactly three: 01 the flagship talk, then two conversations or posts. Recordings come from sessions automatically.',
+      description: 'The first talk here leads /talks. The home page shows the latest recording, podcast and article by itself.',
       of: [{ type: 'reference', to: [{ type: 'talk' }, { type: 'externalPost' }, { type: 'blogPost' }] }],
       validation: (Rule) => Rule.max(3),
     }),
-    defineField({ name: 'featuredQuote', title: 'Quote under the posters', type: 'reference', to: [{ type: 'praise' }], group: 'featured' }),
+    defineField({ name: 'featuredQuote', title: 'Last quote under "What people say"', type: 'reference', to: [{ type: 'praise' }], group: 'featured' }),
     defineField({
       name: 'praise',
       title: 'What people say',
@@ -59,6 +59,23 @@ export default defineType({
       validation: (Rule) => Rule.max(7),
     }),
 
+    defineField({
+      name: 'selectedWork',
+      title: 'Selected work',
+      type: 'array',
+      group: 'sections',
+      description: 'Projects in the order they appear on the home page (first two) and at the top of /projects. Empty = featured projects, newest first.',
+      of: [{ type: 'reference', to: [{ type: 'project' }] }],
+      validation: (Rule) => Rule.max(4).unique(),
+    }),
+    defineField({
+      name: 'technicalPick',
+      title: 'Technical pick',
+      type: 'reference',
+      to: [{ type: 'talk' }],
+      group: 'sections',
+      description: 'The "After something technical?" link under the latest items. Shown when the talk has a recording; empty hides it.',
+    }),
     defineField({ name: 'community', title: 'Community feature', type: 'reference', to: [{ type: 'community' }], group: 'sections' }),
     defineField({
       name: 'invitePanel',

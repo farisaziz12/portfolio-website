@@ -5,38 +5,38 @@ export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeHero from '../components/home/HomeHero.astro';
-import HomeFeatured from '../components/home/HomeFeatured.astro';
+import HomeWork from '../components/home/HomeWork.astro';
+import HomeLatest from '../components/home/HomeLatest.astro';
 import HomePraise from '../components/home/HomePraise.astro';
 import HomeCommunity from '../components/home/HomeCommunity.astro';
-import HomeWriting from '../components/home/HomeWriting.astro';
+import InvitePanel from '../components/v3/InvitePanel.astro';
 import Opener from '../components/home/Opener.astro';
+import { getProjects, orderProjects } from '../lib/secondary-content';
 import { eventSchema, itemList } from '../lib/seo';
 import {
   getHomePage,
-  getHomeFeatured,
+  getCatalogueTalks,
+  getHomeLatest,
   getHomePraise,
   getPrimaryCommunity,
   getMetricsByDomain,
   getUpcomingEvents,
-  getSpeakingStats,
-  getWriting,
   getSiteSettings,
   getProfile,
   homeHeroPhotos,
-  type FeaturedItem,
 } from '../lib/sanity/v3';
 
 const home = await getHomePage();
-const [settings, profile, featured, praise, community, communityMetrics, upcoming, stats, writing] = await Promise.all([
+const [settings, profile, latest, catalogue, projects, praise, community, communityMetrics, upcoming] = await Promise.all([
   getSiteSettings(),
   getProfile(),
-  getHomeFeatured(),
+  getHomeLatest(),
+  getCatalogueTalks(),
+  getProjects(),
   getHomePraise(),
   getPrimaryCommunity(home.communityId),
   getMetricsByDomain('community'),
   getUpcomingEvents(),
-  getSpeakingStats(),
-  getWriting(),
 ]);
 
 const kicker = home.kicker || settings.nowLine;
@@ -47,10 +47,8 @@ const metrics = (community?.metrics.length ? community.metrics : communityMetric
 const communityPhotos = profile.photos.filter((p) => ['community', 'hosting', 'event'].includes(p.tag ?? ''));
 const communityShown = community && !community.photos.length ? { ...community, photos: communityPhotos } : community;
 
-// Recent writing: the two newest pieces not already on a poster (articles first, like the design).
-const onPosters = new Set(featured.filter((f): f is Extract<FeaturedItem, { kind: 'writing' }> => f.kind === 'writing').map((f) => f.item._id));
-const fresh = writing.filter((w) => !onPosters.has(w._id));
-const latest = [...fresh.filter((w) => w.format === 'article'), ...fresh.filter((w) => w.format !== 'article')].slice(0, 2);
+const { selected: work } = orderProjects(projects, home.selectedWorkIds);
+const quotes = praise.underPosters ? [...praise.cards, praise.underPosters] : praise.cards;
 
 // Hero photos: the Home page picks, else the press photos. The opener's name
 // card uses the portrait press photo.
@@ -76,11 +74,26 @@ const extraSchema = next.length
 
   <HomeHero home={home} photos={heroPhotos} kicker={kicker} upcoming={upcoming} />
 
-  <HomeFeatured items={featured} quote={praise.underPosters} podcasts={stats.podcasts} />
+  <HomeWork projects={work} />
 
-  <HomePraise spotlight={praise.spotlight} cards={praise.cards} />
+  <HomeLatest {...latest} talkCount={catalogue.length} />
+
+  <HomePraise spotlight={praise.spotlight} cards={quotes} />
 
   {communityShown && <HomeCommunity community={communityShown} metrics={metrics} />}
 
-  <HomeWriting items={latest} invite={home.invitePanel} />
+  <div class="ds-wrap ds-section">
+    <InvitePanel headline={home.invitePanel.headline} body={home.invitePanel.body} track="home-invite-panel">
+      <p class="ds-body home-else">
+        <strong>Not an event?</strong>{' '}
+        {profile.links.linkedin && <>Message me on <a href={profile.links.linkedin} target="_blank" rel="me noopener noreferrer" data-track="home-invite-linkedin">LinkedIn</a> or use the{' '}</>}
+        <a href="/contact#message" data-track="home-invite-contact">contact form</a>.
+      </p>
+    </InvitePanel>
+  </div>
 </BaseLayout>
+
+<style>
+  .home-else { margin: 6px 0 0; padding-top: 14px; border-top: 1px solid rgb(var(--c-ink) / 0.14); color: inherit; }
+  .home-else a { color: inherit; font-weight: 700; }
+</style>

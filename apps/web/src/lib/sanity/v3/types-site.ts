@@ -201,6 +201,9 @@ export interface HomePage {
   featuredQuoteId?: string;
   praiseIds: string[];
   communityId?: string;
+  /** Project ids, in order. */
+  selectedWorkIds: string[];
+  technicalPickId?: string;
   invitePanel: { headline: string; body: string };
 }
 

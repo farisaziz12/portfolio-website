@@ -1,13 +1,10 @@
 ---
 /**
- * Track record: every number here is derived (speaking) or an approved,
- * dated metric (engineering, community). No photo in the hero; the
- * countries count sits on the yellow band.
+ * Track record: approved, dated engineering metrics first, then the career.
+ * Speaking and community totals are one line each, linking to their pages.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SkewHero from '../components/v3/SkewHero.astro';
 import Kicker from '../components/v3/Kicker.astro';
-import StatRow, { type Stat } from '../components/v3/StatRow.astro';
 import EngineeringWins from '../components/impact/EngineeringWins.astro';
 import CareerTimeline from '../components/impact/CareerTimeline.astro';
 import RecognitionStages from '../components/impact/RecognitionStages.astro';
@@ -17,10 +14,10 @@ import { speakingLine } from '../lib/sanity/v3';
 
 const d = await impactData();
 
-const stats: Stat[] = [
-  { value: d.stats.sessionsDelivered, label: 'sessions', meta: 'talks, panels, podcasts and workshops' },
-  ...(d.stats.podcasts > 0 ? [{ value: d.stats.podcasts, label: 'podcast appearances', meta: d.podcastPeriod }] : []),
-  ...d.communityMetrics.map((m) => ({ value: m.value, label: m.label, meta: [d.community?.name, m.dateLabel].filter(Boolean).join(' · ') })),
+const award = d.awards[0];
+const elsewhere = [
+  { label: 'On stage', text: `${speakingLine(d.stats)} (${d.asOf})`, href: '/events', cta: 'See events' },
+  ...(award ? [{ label: award.community, text: [award.title, award.issuer, award.year].filter(Boolean).join(', '), href: '/community', cta: 'See community' }] : []),
 ];
 ---
 
@@ -29,39 +26,41 @@ const stats: Stat[] = [
   description={`Dated, defined numbers: ${speakingLine(d.stats)}, engineering wins, the career timeline and recognition.`.slice(0, 160)}
   image="/og/impact.png"
   markdownAlternate="/impact.md"
-  band={false}
   extraSchema={[breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Work', path: '/projects' }, { name: 'Track record', path: '/impact' }])]}
 >
-  <SkewHero bandWidth={36} height={400} class="impact-hero">
-    <Kicker parts={['Track record']} />
-    <h1 class="ds-h1 impact-hero__title">The work, the stages, the community.</h1>
-    <p class="ds-lede impact-hero__lede">
-      Everything here is dated and defined. Speaking counts only delivered sessions; community numbers belong to everyone who built {d.community?.name ?? 'the community'} with me.
-    </p>
-    <div slot="aside" class="impact-hero__aside">
-      <p class="impact-hero__num">{d.stats.countries}</p>
-      <p class="impact-hero__label">countries spoken in</p>
-      <p class="impact-hero__meta">{d.stats.cities} cities · {d.asOf}</p>
-    </div>
-  </SkewHero>
-
-  <StatRow stats={stats} />
+  <header class="ds-wrap head">
+    <Kicker parts={['Work', 'Track record']} mutedFirst />
+    <h1 class="ds-h1 head__title">What changed, by how much, and when.</h1>
+    <p class="ds-lede head__lede">Every figure has a date and a definition. Community numbers belong to everyone who built {d.community?.name ?? 'the community'} with me.</p>
+  </header>
 
   <EngineeringWins metrics={d.engineering} />
+
+  <div class="ds-wrap">
+    <ul class="else" role="list">
+      {elsewhere.map((e) => (
+        <li>
+          <a href={e.href} class="else__row" data-track="impact-elsewhere">
+            <span><strong>{e.label}</strong> · {e.text}</span>
+            <span class="else__cta">{e.cta}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
   <CareerTimeline career={d.career} />
   <RecognitionStages awards={d.awards} quote={d.quote} moreQuotes={d.moreQuotes} stages={d.stages} podcasts={d.podcastSources} />
 </BaseLayout>
 
 <style>
-  .impact-hero__title { margin: 0; max-width: 15ch; text-wrap: balance; }
-  .impact-hero__lede { max-width: 52ch; }
-  .impact-hero__aside { display: flex; flex-direction: column; gap: 4px; padding-left: 40px; }
-  .impact-hero__aside p { margin: 0; color: rgb(var(--c-ink)); }
-  .impact-hero__num { font-size: 88px; font-weight: 800; letter-spacing: -0.06em; line-height: 0.85; }
-  .impact-hero__label { font-size: 15px; font-weight: 700; }
-  .impact-hero__meta { font-size: 13px; opacity: 0.78; }
-  @media (max-width: 720px) {
-    .impact-hero__aside { padding-left: 0; }
-    .impact-hero__num { font-size: 64px; }
-  }
+  .head { display: flex; flex-direction: column; gap: 14px; padding-block: clamp(32px, 5vw, 64px) 12px; }
+  .head__title { margin: 0; text-wrap: balance; }
+  .head__lede { max-width: 60ch; }
+  .else { margin: 0; padding: 0 0 clamp(40px, 5vw, 64px); list-style: none; }
+  .else li { border-top: 1px solid rgb(var(--hairline)); }
+  .else li:last-child { border-bottom: 1px solid rgb(var(--hairline)); }
+  .else__row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px; padding-block: 18px; font-size: 17px; line-height: 1.4; color: rgb(var(--text-muted)); text-decoration: none; }
+  .else__row strong { color: rgb(var(--text)); }
+  .else__cta { font-weight: 700; color: rgb(var(--text)); border-bottom: 2px solid rgb(var(--yellow)); }
 </style>
