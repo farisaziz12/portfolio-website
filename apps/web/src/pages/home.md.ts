@@ -1,16 +1,16 @@
 import type { APIRoute } from 'astro';
 import { mdResponse } from '../lib/markdown';
+import { getProjects, orderProjects } from '../lib/secondary-content';
 import { SITE } from '../lib/seo';
 import { roleLabel } from '../lib/events-view';
 import {
   getHomePage,
   plainHeadline,
-  getHomeFeatured,
+  getHomeLatest,
   getPrimaryCommunity,
   getMetricsByDomain,
   getUpcomingEvents,
   getSpeakingStats,
-  getWriting,
   getSiteSettings,
   getProfile,
   primarySession,
@@ -24,19 +24,19 @@ const abs = (href: string) => (href.startsWith('http') ? href : `${SITE}${href}`
 
 export const GET: APIRoute = async () => {
   const home = await getHomePage();
-  const [settings, profile, featured, community, communityMetrics, upcoming, stats, writing] = await Promise.all([
+  const [settings, profile, latest, projects, community, communityMetrics, upcoming, stats] = await Promise.all([
     getSiteSettings(),
     getProfile(),
-    getHomeFeatured(),
+    getHomeLatest(),
+    getProjects(),
     getPrimaryCommunity(home.communityId),
     getMetricsByDomain('community'),
     getUpcomingEvents(),
     getSpeakingStats(),
-    getWriting(),
   ]);
 
   const metrics = (community?.metrics.length ? community.metrics : communityMetrics).filter((m) => m.dateLabel);
-  const latest = writing.slice(0, 4);
+  const { selected: work } = orderProjects(projects, home.selectedWorkIds);
 
   const statLine = [
     `${stats.sessionsDelivered} sessions`,
@@ -71,17 +71,25 @@ export const GET: APIRoute = async () => {
           ``,
         ].join('\n')
       : `## Next up\n\nNo public dates announced right now. [Invite me](${SITE}/invite).\n`,
-    featured.length
+    work.length
+      ? [`## Selected work`, ``, ...work.slice(0, 2).map((p) => `- [${p.title}](${SITE}/projects/${p.slug})${p.description ? `: ${p.description.replace(/\s+/g, ' ')}` : ''}`), ``, `All work: ${SITE}/projects`, ``].join('\n')
+      : null,
+    latest.article || latest.recording || latest.podcast
       ? [
-          `## Featured`,
+          `## Watch, listen, read`,
           ``,
-          ...featured.map((f) =>
-            f.kind === 'talk'
-              ? `- Talk: [${f.talk.title}](${SITE}/talks/${f.talk.slug})${f.talk.summary ? `: ${f.talk.summary}` : ''}${f.talk.recording ? ` Recording: ${f.talk.recording.url}` : ''}`
-              : `- ${f.item.format === 'podcast' ? 'Podcast' : f.item.format === 'video' ? 'Video' : 'Article'}: [${f.item.title}](${abs(f.item.href)}) (${[f.item.isInternal ? null : f.item.source, monthYear(f.item.date)].filter(Boolean).join(', ')})`,
-          ),
+          latest.article ? `- Latest article, ${fullDate(latest.article.date)}: [${latest.article.title}](${abs(latest.article.href)})` : null,
+          latest.recording
+            ? `- Latest recording, ${latest.recording.delivery.event.title}, ${monthYear(latest.recording.delivery.event.date)}: [${latest.recording.talk.title}](${SITE}/talks/${latest.recording.talk.slug}). ${latest.recording.delivery.session.recordingUrl}`
+            : null,
+          latest.podcast ? `- Latest podcast, ${latest.podcast.source}, ${monthYear(latest.podcast.date)}: [${latest.podcast.title}](${abs(latest.podcast.href)})` : null,
+          latest.technical ? `- Something technical: [${latest.technical.title}](${SITE}/talks/${latest.technical.slug})` : null,
           ``,
-        ].join('\n')
+          `Talks: ${SITE}/talks · Articles and podcasts: ${SITE}/blog`,
+          ``,
+        ]
+          .filter((l) => l !== null)
+          .join('\n')
       : null,
     community
       ? [
@@ -100,16 +108,6 @@ export const GET: APIRoute = async () => {
         ]
           .filter((l) => l !== null)
           .join('\n')
-      : null,
-    latest.length
-      ? [
-          `## Latest writing and conversations`,
-          ``,
-          ...latest.map((w) => `- ${fullDate(w.date)}: [${w.title}](${abs(w.href)})${w.isInternal ? '' : ` (${w.source})`}`),
-          ``,
-          `All writing: ${SITE}/blog`,
-          ``,
-        ].join('\n')
       : null,
     `## How to book`,
     ``,

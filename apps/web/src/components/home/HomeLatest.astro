@@ -1,0 +1,117 @@
+---
+/**
+ * "Watch, listen, read": the latest article (large), recording (yellow poster,
+ * or the talk's own image) and podcast, all derived from Sanity.
+ */
+import SanityImg from '../v3/SanityImg.astro';
+import SectionHead from '../v3/SectionHead.astro';
+import Icon from '../v3/Icon.astro';
+import { eventShortName } from '../../lib/talks';
+import { fullDate, monthYear, writingAction, type LatestRecording, type TalkWithHistory, type WritingItem } from '../../lib/sanity/v3';
+
+interface Props {
+  article?: WritingItem;
+  podcast?: WritingItem;
+  recording?: LatestRecording;
+  technical?: TalkWithHistory;
+  talkCount: number;
+}
+const { article, podcast, recording, technical, talkCount } = Astro.props;
+const ext = (w: WritingItem) => (w.isInternal ? {} : { target: '_blank', rel: 'noopener noreferrer' });
+const minutes = recording?.delivery.session.recordingMinutes ?? recording?.talk.duration;
+const technicalAt = technical?.recording?.event;
+---
+
+{(article || podcast || recording) && (
+  <section class="ds-wrap ds-section hl" aria-labelledby="home-latest">
+    <div class="hl__head">
+      <SectionHead id="home-latest" title="Watch, listen, read." size="sm" />
+      <div class="hl__all">
+        <a href="/talks" class="ds-link ds-link--sm" data-track="home-latest-talks">All {talkCount} talks</a>
+        <a href="/blog" class="ds-link ds-link--sm" data-track="home-latest-all">All articles &amp; podcasts</a>
+      </div>
+    </div>
+    <div class:list={['hl__grid', { 'hl__grid--one': !article || (!recording && !podcast) }]}>
+      {article && (
+        <a href={article.href} class="ds-card ds-card--link hl__article" data-track="home-latest-article" {...ext(article)}>
+          <SanityImg image={article.image} alt="" widths={[480, 800, 1200]} sizes="(max-width: 960px) 100vw, 690px" class="hl__photo" />
+          <span class="hl__body">
+            <span class="ds-kicker">Latest article · {fullDate(article.date)}</span>
+            <span class="hl__title hl__title--lg">{article.title}</span>
+            {article.excerpt && <span class="hl__text">{article.excerpt}</span>}
+            <span class="hl__act">{writingAction(article)}</span>
+          </span>
+        </a>
+      )}
+      <div class="hl__side">
+        {recording && (
+          <a href={`/talks/${recording.talk.slug}#recording`} class:list={['hl__rec', { 'hl__rec--photo': recording.talk.thumbnail?.asset }]} data-track="home-latest-recording">
+            {recording.talk.thumbnail?.asset && <SanityImg image={recording.talk.thumbnail} alt="" widths={[480, 800]} sizes="(max-width: 960px) 100vw, 500px" class="hl__recimg" />}
+            <span class="hl__recbody">
+              <span class="ds-kicker hl__reckicker">Latest recording · {eventShortName(recording.delivery.event)} · {monthYear(recording.delivery.event.date)}</span>
+              <span class="hl__title">{recording.talk.title}</span>
+              <span class="hl__play"><Icon name="play" size={12} />Watch{minutes ? ` · ${minutes} min` : ''}</span>
+            </span>
+          </a>
+        )}
+        {podcast && (
+          <a href={podcast.href} class="ds-card ds-card--link hl__pod" data-track="home-latest-podcast" {...ext(podcast)}>
+            {podcast.image?.asset ? (
+              <SanityImg image={podcast.image} alt="" widths={[240, 480]} sizes="208px" class="hl__cover" />
+            ) : (
+              podcast.artworkUrl && <img src={podcast.artworkUrl} alt="" width="208" height="130" loading="lazy" class="hl__cover" />
+            )}
+            <span class="hl__podbody">
+              <span class="ds-kicker">Latest podcast · {podcast.source} · {monthYear(podcast.date)}</span>
+              <span class="hl__podtitle">{podcast.title}</span>
+              <span class="hl__act">{writingAction(podcast)}</span>
+            </span>
+          </a>
+        )}
+      </div>
+    </div>
+    {technical && (
+      <p class="hl__tech">
+        After something technical?{' '}
+        <a href={`/talks/${technical.slug}#recording`} class="ds-textlink" data-track="home-latest-technical">Watch {technical.shortTitle || technical.title}{technicalAt && `, from ${eventShortName(technicalAt)} ${technicalAt.date.slice(0, 4)}`}</a>
+      </p>
+    )}
+  </section>
+)}
+
+<style>
+  .hl__head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 22px; }
+  .hl__all { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+  .hl__grid { display: grid; grid-template-columns: 1.39fr 1fr; gap: 14px; }
+  .hl__grid--one { grid-template-columns: 1fr; }
+  .hl__side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .hl__article { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+  .hl__article :global(.hl__photo) { display: block; width: 100%; flex: 1 1 380px; min-height: 380px; height: 0; object-fit: cover; object-position: var(--fp, 50% 30%); }
+  .hl__body { display: flex; flex-direction: column; gap: 8px; padding: 24px; }
+  .hl__title { font-size: clamp(24px, 2.4vw, 30px); line-height: 1.07; letter-spacing: -0.04em; font-weight: 800; text-wrap: balance; }
+  .hl__text { font-size: 16px; line-height: 1.5; color: rgb(var(--text-muted)); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .hl__act { align-self: flex-start; font-size: 15px; font-weight: 700; color: rgb(var(--text)); border-bottom: 2px solid rgb(var(--yellow)); }
+  .hl__article:hover .hl__title, .hl__pod:hover .hl__podtitle { color: rgb(var(--accent-text)); }
+  .hl__rec { flex: 1; display: flex; flex-direction: column; min-height: 300px; border-radius: var(--radius-card); overflow: hidden; background: rgb(var(--yellow)); color: rgb(var(--c-ink)); text-decoration: none; transition: background-color 0.15s; }
+  .hl__rec:hover { background: rgb(var(--c-cream)); }
+  .hl__rec :global(.hl__recimg) { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .hl__recbody { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; padding: 24px; }
+  .hl__reckicker { color: inherit; }
+  .hl__play { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border-radius: var(--radius-btn); background: rgb(var(--c-ink)); color: rgb(var(--c-cream)); font-size: 14px; font-weight: 800; }
+  .hl__pod { display: flex; gap: 18px; align-items: center; padding: 18px; }
+  .hl__pod :global(.hl__cover) { flex: none; width: 208px; aspect-ratio: 16 / 9; height: auto; object-fit: cover; border-radius: 4px; }
+  .hl__podbody { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .hl__podtitle { font-size: 20px; line-height: 1.2; letter-spacing: -0.03em; font-weight: 800; }
+  .hl__tech { margin: 20px 0 0; font-size: 16px; line-height: 1.5; color: rgb(var(--text-muted)); }
+  @media (max-width: 960px) {
+    .hl__grid { grid-template-columns: 1fr; }
+    .hl__article :global(.hl__photo) { flex: none; min-height: 0; height: auto; aspect-ratio: 16 / 9; }
+    .hl__rec { min-height: 0; }
+  }
+  @media (max-width: 480px) {
+    .hl__pod { padding: 14px; gap: 14px; }
+    .hl__pod :global(.hl__cover) { width: 124px; }
+    .hl__podtitle { font-size: 17px; }
+    .hl__play { align-self: stretch; justify-content: center; min-height: 48px; }
+  }
+</style>

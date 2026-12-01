@@ -27,13 +27,15 @@ export const DEFAULT_SITE: SiteSettings = {
 export const DEFAULT_HOME: HomePage = {
   heroVariant: 'band',
   headline: 'I sit at the intersection of [product engineering], [monetization] and [technical leadership].',
+  kicker: 'Staff engineer · speaker · ZurichJS co-founder',
   intro:
-    'Staff engineer, conference speaker, co-founder of ZurichJS. I build the product and the checkout behind it, lead the teams that ship them, and talk about what that actually looks like.',
+    'I build the product and the checkout behind it, lead the teams that ship them, and talk about what that actually looks like.',
   primaryCta: { label: 'Invite me to speak', href: '/invite' },
   secondaryCta: { label: "Where I'll be next", href: '/events' },
   heroPhotos: [],
   featuredRefs: [],
   praiseIds: [],
+  selectedWorkIds: [],
   invitePanel: {
     headline: 'Invite me to your stage.',
     body: 'Talks and workshops on production engineering, payments at scale, and growing into leadership. Every talk is adapted to its audience. I reply within two days.',

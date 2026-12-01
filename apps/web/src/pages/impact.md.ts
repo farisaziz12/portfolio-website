@@ -26,7 +26,7 @@ export const GET: APIRoute = async () => {
   const s = d.stats;
 
   const body = [
-    `# Track record: the work, the stages, the community`,
+    `# Track record: what changed, by how much, and when`,
     ``,
     `> Everything here is dated and defined. Speaking counts only delivered sessions (hosting and attending never inflate them); community numbers belong to everyone who built ${d.community?.name ?? 'the community'}. Counts as of ${d.asOf}.`,
     ``,

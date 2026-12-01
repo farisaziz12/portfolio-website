@@ -7,7 +7,7 @@ import SanityImg from '../../components/v3/SanityImg.astro';
 import InvitePanel from '../../components/v3/InvitePanel.astro';
 import Icon from '../../components/v3/Icon.astro';
 import { getProjects, getProjectBySlug } from '../../lib/secondary-content';
-import { yearOf } from '../../lib/sanity/v3';
+import { getTalks, yearOf } from '../../lib/sanity/v3';
 import { urlFor } from '../../lib/sanity/client';
 import { breadcrumbs, SITE } from '../../lib/seo';
 
@@ -19,6 +19,8 @@ export async function getStaticPaths() {
 const { slug } = Astro.params as { slug: string };
 const project = await getProjectBySlug(slug);
 if (!project) return Astro.redirect('/projects');
+
+const watch = (await getTalks()).find((t) => t._id === project.relatedTalkId && t.recording);
 
 const links = [
   project.links.liveUrl && { label: 'Visit the live site', href: project.links.liveUrl, primary: true },
@@ -50,7 +52,7 @@ const schema = [
   },
   breadcrumbs([
     { name: 'Home', path: '/' },
-    { name: 'Projects', path: '/projects' },
+    { name: 'Work', path: '/projects' },
     { name: project.title, path: `/projects/${project.slug}` },
   ]),
 ];
@@ -66,11 +68,12 @@ const schema = [
   <div class="ds-wrap">
     <header class="head">
       <nav aria-label="Breadcrumb"><a href="/projects" class="ds-kicker crumb">Projects</a></nav>
-      {(project.category || project.featured) && <Kicker parts={[project.category, project.featured && 'Featured']} />}
+      {project.category && <Kicker parts={[project.category]} />}
       <h1 class="ds-h1">{project.title}</h1>
       {project.description && <p class="ds-lede">{project.description}</p>}
-      {links.length > 0 && (
+      {(links.length > 0 || watch) && (
         <div class="head__actions">
+          {watch && <a href={`/talks/${watch.slug}#recording`} class="ds-link ds-link--sm" data-track="project-talk">Watch the talk{watch.duration ? ` · ${watch.duration} min` : ''}</a>}
           {links.map((l) => (
             <a href={l.href} target="_blank" rel="noopener noreferrer" class={l.primary ? 'ds-btn ds-btn--yellow' : 'ds-link ds-link--sm'} data-track="project-link">
               {l.label} <Icon name="external" size={11} />
@@ -93,13 +96,19 @@ const schema = [
         )}
         {project.challenges && (
           <section class="block" aria-labelledby="p-challenges">
-            <h2 id="p-challenges" class="ds-label">The hard part</h2>
+            <h2 id="p-challenges" class="ds-label">The problem</h2>
             <p class="ds-body">{project.challenges}</p>
+          </section>
+        )}
+        {project.decision && (
+          <section class="block" aria-labelledby="p-decision">
+            <h2 id="p-decision" class="ds-label">The decision</h2>
+            <p class="ds-body">{project.decision}</p>
           </section>
         )}
         {project.outcomes.length > 0 && (
           <section class="block" aria-labelledby="p-outcomes">
-            <h2 id="p-outcomes" class="ds-label">What came of it</h2>
+            <h2 id="p-outcomes" class="ds-label">The result</h2>
             <ul class="outcomes">
               {project.outcomes.map((o) => <li class="ds-stripe">{o}</li>)}
             </ul>

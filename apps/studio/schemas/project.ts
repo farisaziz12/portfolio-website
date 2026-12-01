@@ -40,6 +40,7 @@ export default defineType({
           { title: 'SaaS', value: 'SaaS' },
           { title: 'Community', value: 'Community' },
           { title: 'Open Source', value: 'Open Source' },
+          { title: 'Payments', value: 'Payments' },
           { title: 'Other', value: 'Other' },
         ],
       },
@@ -95,10 +96,24 @@ export default defineType({
       rows: 3,
     }),
     defineField({
+      name: 'decision',
+      title: 'Decision',
+      type: 'text',
+      rows: 3,
+      description: 'What you chose to do about it. With Challenges and Outcomes this becomes the problem, decision, result summary.',
+    }),
+    defineField({
       name: 'outcomes',
       title: 'Outcomes',
       type: 'text',
       rows: 3,
+    }),
+    defineField({
+      name: 'relatedTalk',
+      title: 'Talk about this',
+      type: 'reference',
+      to: [{ type: 'talk' }],
+      description: 'Adds "Watch the talk" when that talk has a recording.',
     }),
   ],
   preview: {

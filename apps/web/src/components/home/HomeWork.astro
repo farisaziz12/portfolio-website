@@ -1,0 +1,52 @@
+---
+/** Selected work: the first project large, the second beside it. */
+import SanityImg from '../v3/SanityImg.astro';
+import SectionHead from '../v3/SectionHead.astro';
+import { yearOf } from '../../lib/sanity/v3';
+import type { Project } from '../../lib/secondary-content';
+
+interface Props {
+  projects: Project[];
+}
+const work = Astro.props.projects.slice(0, 2);
+const kicker = (p: Project) => [p.category, p.date ? yearOf(p.date) : null].filter(Boolean).join(' · ');
+---
+
+{work.length > 0 && (
+  <section class="ds-wrap ds-section hwk" aria-labelledby="home-work">
+    <SectionHead id="home-work" title="Work I can show you." size="sm" link={{ label: 'All work', href: '/projects' }} />
+    <div class:list={['hwk__grid', { 'hwk__grid--one': work.length === 1 }]}>
+      {work.map((p, i) => (
+        <article class:list={['ds-card hwk__card', { 'hwk__card--lead': i === 0 }]}>
+          <SanityImg image={p.image} alt="" widths={[480, 800, 1200]} sizes="(max-width: 960px) 100vw, 700px" class="hwk__img" />
+          <div class="hwk__body">
+            {kicker(p) && <p class="ds-kicker">{kicker(p)}</p>}
+            <h3 class="hwk__title">{p.title}</h3>
+            {p.description && <p class="hwk__desc">{p.description}</p>}
+            <div class="hwk__actions">
+              <a href={`/projects/${p.slug}`} class={i === 0 ? 'ds-btn ds-btn--cream' : 'ds-link ds-link--sm'} data-track={`home-work-${i + 1}`}>Read the case<span class="sr-only">: {p.title}</span></a>
+              {i === 0 && p.links.liveUrl && <a href={p.links.liveUrl} class="ds-link ds-link--sm" target="_blank" rel="noopener noreferrer" data-track="home-work-live">Visit the live site</a>}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .hwk :global(.shead) { margin-bottom: 22px; }
+  .hwk__grid { display: grid; grid-template-columns: 1.44fr 1fr; gap: 14px; }
+  .hwk__grid--one { grid-template-columns: 1fr; }
+  .hwk__card { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+  .hwk__card :global(.hwk__img) { display: block; width: 100%; height: 260px; object-fit: cover; object-position: var(--fp, 50% 30%); border-bottom: 1px solid rgb(var(--hairline)); }
+  .hwk__body { display: flex; flex-direction: column; gap: 10px; padding: 24px; flex: 1; }
+  .hwk__title { margin: 0; font-size: clamp(22px, 2vw, 24px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 800; text-wrap: balance; }
+  .hwk__card--lead .hwk__title { font-size: clamp(25px, 2.6vw, 32px); letter-spacing: -0.04em; }
+  .hwk__desc { margin: 0; font-size: 16px; line-height: 1.5; color: rgb(var(--text-muted)); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .hwk__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: auto; padding-top: 6px; }
+  @media (max-width: 960px) {
+    .hwk__grid { grid-template-columns: 1fr; }
+    .hwk__card :global(.hwk__img) { height: auto; aspect-ratio: 16 / 9; }
+  }
+</style>

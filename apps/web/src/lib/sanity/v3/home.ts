@@ -6,9 +6,35 @@ import { getHomePage } from './site';
 import { getAllPraise, getFeaturedPraise } from './praise';
 import { getTalks } from './talks';
 import { getWriting } from './writing';
-import type { FeaturedItem, Praise } from './types';
+import type { FeaturedItem, Praise, TalkDelivery, TalkWithHistory, WritingItem } from './types';
 
-/** Three posters: the flagship talk, then two conversations/posts. */
+export interface LatestRecording {
+  talk: TalkWithHistory;
+  delivery: TalkDelivery;
+}
+
+/** The newest delivered session with a recording, with the talk it was given as. */
+export function latestRecording(talks: TalkWithHistory[]): LatestRecording | undefined {
+  const all = talks.flatMap((talk) =>
+    talk.deliveries
+      .filter((d) => d.session.recordingUrl && !d.event.isUpcoming && d.session.talk?._id === talk._id)
+      .map((delivery) => ({ talk, delivery })),
+  );
+  return all.sort((a, b) => b.delivery.event.date.localeCompare(a.delivery.event.date))[0];
+}
+
+/** "Watch, listen, read": the latest of each, plus the editor's technical pick. */
+export async function getHomeLatest(): Promise<{ article?: WritingItem; podcast?: WritingItem; recording?: LatestRecording; technical?: TalkWithHistory }> {
+  const [home, talks, writing] = await Promise.all([getHomePage(), getTalks(), getWriting()]);
+  return {
+    article: writing.find((w) => w.format === 'article'),
+    podcast: writing.find((w) => w.format === 'podcast'),
+    recording: latestRecording(talks),
+    technical: talks.find((t) => t._id === home.technicalPickId && t.recording),
+  };
+}
+
+/** The featured talk (first on /talks), then two conversations/posts. */
 export async function getHomeFeatured(): Promise<FeaturedItem[]> {
   const [home, talks, writing] = await Promise.all([getHomePage(), getTalks(), getWriting()]);
   const picked: FeaturedItem[] = [];

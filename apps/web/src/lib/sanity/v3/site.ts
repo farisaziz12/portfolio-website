@@ -93,6 +93,8 @@ export const homePageQuery = groq`*[_type == "homePage"] | order(_updatedAt desc
   "featuredQuoteId": featuredQuote._ref,
   "praiseIds": coalesce(praise[]._ref, []),
   "communityId": community._ref,
+  "selectedWorkIds": coalesce(selectedWork[]._ref, []),
+  "technicalPickId": technicalPick._ref,
   invitePanel
 }`;
 
@@ -112,6 +114,8 @@ export function getHomePage(): Promise<HomePage> {
       featuredQuoteId: h?.featuredQuoteId,
       praiseIds: h?.praiseIds ?? [],
       communityId: h?.communityId,
+      selectedWorkIds: h?.selectedWorkIds ?? [],
+      technicalPickId: h?.technicalPickId,
       invitePanel: {
         headline: str(h?.invitePanel?.headline, d.invitePanel.headline),
         body: str(h?.invitePanel?.body, d.invitePanel.body),

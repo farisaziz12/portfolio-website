@@ -1,15 +1,27 @@
 ---
-/** /projects: things I've built (V3). Cards link to /projects/[slug]. */
+/** /projects ("Work"): selected cases first, with problem, decision and result; then the rest. */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Kicker from '../../components/v3/Kicker.astro';
 import SanityImg from '../../components/v3/SanityImg.astro';
 import InvitePanel from '../../components/v3/InvitePanel.astro';
-import { getProjects } from '../../lib/secondary-content';
-import { getProfile } from '../../lib/sanity/v3';
+import { getProjects, orderProjects } from '../../lib/secondary-content';
+import { getHomePage, getProfile, getTalks, yearOf } from '../../lib/sanity/v3';
 import { breadcrumbs, itemList } from '../../lib/seo';
 
-const [projects, profile] = await Promise.all([getProjects(), getProfile()]);
+const [projects, profile, home, talks] = await Promise.all([getProjects(), getProfile(), getHomePage(), getTalks()]);
 const github = profile.links.github ?? 'https://github.com/farisaziz12';
+const { selected, rest } = orderProjects(projects, home.selectedWorkIds);
+
+const cases = selected.map((p) => ({
+  ...p,
+  kicker: [p.category, p.date ? yearOf(p.date) : null].filter(Boolean).join(' · '),
+  parts: [
+    { label: 'The problem', text: p.challenges },
+    { label: 'The decision', text: p.decision },
+    { label: 'The result', text: p.outcomes.join(' ') },
+  ].filter((x) => x.text),
+  watch: talks.find((t) => t._id === p.relatedTalkId && t.recording),
+}));
 ---
 
 <BaseLayout
@@ -20,8 +32,7 @@ const github = profile.links.github ?? 'https://github.com/farisaziz12';
   extraSchema={[
     breadcrumbs([
       { name: 'Home', path: '/' },
-      { name: 'About', path: '/about' },
-      { name: 'Projects', path: '/projects' },
+      { name: 'Work', path: '/projects' },
     ]),
     ...(projects.length ? [itemList('Projects', projects.map((p) => `/projects/${p.slug}`))] : []),
   ]}
@@ -29,48 +40,75 @@ const github = profile.links.github ?? 'https://github.com/farisaziz12';
   <div class="ds-wrap">
     <header class="head">
       <Kicker parts={['Work', 'Projects']} mutedFirst />
-      <h1 class="ds-h1">Things I’ve built.</h1>
+      <h1 class="ds-h1">Work I can show you.</h1>
       <p class="ds-lede">
-        Products, platforms and tools, from the conference platform behind ZurichJS to small open-source helpers. Each one taught me something I now talk about on stage.
+        Conference software, payment systems and open source. What each one needed, what I did, and what changed.
       </p>
     </header>
 
-    <section class="list" aria-label="All projects">
-      {projects.length > 0 ? (
-        <>
-          <p class="ds-meta list__count">{projects.length} {projects.length === 1 ? 'project' : 'projects'}</p>
-          <ul class="ds-grid-3 grid" role="list">
-            {projects.map((p) => (
-              <li>
-                <a href={`/projects/${p.slug}`} class="ds-card ds-card--link card">
-                  <SanityImg image={p.image} alt="" ratio={16 / 9} widths={[480, 800]} sizes="(max-width: 720px) 100vw, 400px" class="card__img" />
-                  <div class="card__body">
-                    {(p.category || p.featured) && <Kicker parts={[p.category, p.featured && 'Featured']} />}
-                    <h2 class="card__title">{p.title}</h2>
-                    {p.description && <p class="card__desc">{p.description}</p>}
-                    {p.technologies.length > 0 && <p class="ds-meta card__tech">{p.technologies.slice(0, 5).join(' · ')}</p>}
-                  </div>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : (
-        <div class="ds-card ds-card--dashed empty">
-          <h2 class="ds-h3">Nothing published here yet.</h2>
-          <p class="ds-body">Project write-ups are on their way. Until then, the code lives on GitHub.</p>
-          <a href={github} class="ds-link ds-link--sm" target="_blank" rel="noopener noreferrer" data-track="projects-github">GitHub</a>
-        </div>
-      )}
-    </section>
+    {projects.length > 0 ? (
+      <>
+        <section class="cases" aria-label="Selected work">
+          {cases.map((p) => (
+            <article class:list={['ds-card case', { 'case--img': p.image?.asset }]}>
+              {p.image?.asset && <SanityImg image={p.image} alt="" ratio={16 / 9} widths={[480, 800, 1200]} sizes="(max-width: 960px) 100vw, 560px" class="case__img" />}
+              <div class="case__body">
+                {p.kicker && <p class="ds-kicker">{p.kicker}</p>}
+                <h2 class="case__title"><a href={`/projects/${p.slug}`}>{p.title}</a></h2>
+                {p.description && <p class="case__desc">{p.description}</p>}
+                <div class="case__actions">
+                  <a href={`/projects/${p.slug}`} class="ds-link ds-link--sm" data-track="projects-case">Read the case<span class="sr-only">: {p.title}</span></a>
+                  {p.watch && <a href={`/talks/${p.watch.slug}#recording`} class="ds-link ds-link--sm" data-track="projects-case-talk">Watch the talk{p.watch.duration ? ` · ${p.watch.duration} min` : ''}</a>}
+                </div>
+              </div>
+              {p.parts.length > 0 && (
+                <dl class="case__parts">
+                  {p.parts.map((x) => (
+                    <div>
+                      <dt>{x.label}</dt>
+                      <dd>{x.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </article>
+          ))}
+        </section>
+        {rest.length > 0 && (
+          <section class="list" aria-label="More projects">
+            <ul class="ds-grid-2 grid" role="list">
+              {rest.map((p) => (
+                <li>
+                  <a href={`/projects/${p.slug}`} class="ds-card ds-card--link card">
+                    <SanityImg image={p.image} alt="" ratio={16 / 9} widths={[480, 800]} sizes="(max-width: 720px) 100vw, 600px" class="card__img" />
+                    <div class="card__body">
+                      {p.category && <p class="ds-kicker">{p.category}</p>}
+                      <h2 class="card__title">{p.title}</h2>
+                      {p.description && <p class="card__desc">{p.description}</p>}
+                      {p.technologies.length > 0 && <p class="ds-meta card__tech">{p.technologies.slice(0, 5).join(' · ')}</p>}
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </>
+    ) : (
+      <div class="ds-card ds-card--dashed empty">
+        <h2 class="ds-h3">Nothing published here yet.</h2>
+        <p class="ds-body">Project write-ups are on their way. Until then, the code lives on GitHub.</p>
+        <a href={github} class="ds-link ds-link--sm" target="_blank" rel="noopener noreferrer" data-track="projects-github">GitHub</a>
+      </div>
+    )}
 
     <InvitePanel
       class="panel"
       kicker="Work together"
-      headline="Building something similar?"
-      body="Advisory on frontend architecture, payments and team structure, or a talk about how these were built."
-      primary={{ label: 'See how I can help', href: '/services' }}
-      secondary={{ label: 'Code on GitHub', href: github }}
+      headline="Got a problem like one of these?"
+      body={`Tell me what’s going on. I reply within ${profile.replyTime}.`}
+      primary={{ label: 'Tell me what’s going on', href: '/contact#message' }}
+      secondary={{ label: 'See how I can help', href: '/services' }}
       art="faris-thinking"
       track="projects-panel"
     />
@@ -79,8 +117,20 @@ const github = profile.links.github ?? 'https://github.com/farisaziz12';
 
 <style>
   .head { display: flex; flex-direction: column; gap: 14px; padding-block: clamp(32px, 5vw, 52px) 32px; max-width: 760px; }
+  .cases { display: flex; flex-direction: column; gap: 14px; padding-bottom: 14px; }
+  .case { display: grid; padding: 0; overflow: hidden; }
+  .case--img { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .case :global(.case__img) { display: block; width: 100%; height: 100%; min-height: 280px; object-fit: cover; }
+  .case__body { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 32px; }
+  .case__title { margin: 0; font-size: clamp(27px, 3.2vw, 38px); line-height: 1.06; letter-spacing: -0.04em; font-weight: 800; text-wrap: balance; }
+  .case__title a { color: inherit; text-decoration: none; }
+  .case__title a:hover { color: rgb(var(--accent-text)); }
+  .case__desc { margin: 0; font-size: 16px; line-height: 1.5; color: rgb(var(--text-muted)); }
+  .case__actions { display: flex; flex-wrap: wrap; gap: 12px 20px; padding-top: 4px; }
+  .case__parts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px 32px; margin: 0; padding: 28px 32px 32px; border-top: 1px solid rgb(var(--hairline)); font-size: 16px; line-height: 1.5; }
+  .case__parts dt { font-weight: 800; color: rgb(var(--text)); }
+  .case__parts dd { margin: 6px 0 0; color: rgb(var(--text-muted)); }
   .list { padding-bottom: clamp(40px, 5vw, 56px); }
-  .list__count { margin: 0 0 14px; }
   .grid { margin: 0; padding: 0; list-style: none; }
   .card { height: 100%; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
   .card :global(.card__img) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 1px solid rgb(var(--hairline)); }
@@ -91,5 +141,10 @@ const github = profile.links.github ?? 'https://github.com/farisaziz12';
   .card__tech { margin: auto 0 0; padding-top: 6px; }
   .empty { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
   .empty .ds-body { margin: 0; }
+  @media (max-width: 860px) {
+    .case--img { grid-template-columns: 1fr; }
+    .case :global(.case__img) { min-height: 0; height: auto; aspect-ratio: 16 / 9; }
+    .case__body, .case__parts { padding: 20px; }
+  }
   .ds-wrap :global(.panel) { margin-bottom: clamp(40px, 5vw, 64px); }
 </style>
