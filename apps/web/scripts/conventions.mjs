@@ -268,7 +268,7 @@ export function evaluateFile(relPath, text, sizeBaselines, emojiBaselines, anyBa
   if (secretEnv && !RESEND_NEW_ALLOW.test(relPath)) {
     const line = text.slice(0, text.search(SECRET_ENV_RE)).split('\n').length;
     errors.push(
-      `${relPath}:${line} ${secretEnv[0]} — use env() from src/lib/email.ts (import.meta.env inlines undefined on Vercel).`,
+      `${relPath}:${line} ${secretEnv[0]} — use env() from src/lib/email.ts (import.meta.env inlines undefined in Netlify Functions).`,
     );
   }
 

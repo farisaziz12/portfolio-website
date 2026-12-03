@@ -8,7 +8,7 @@
       "ignoreDependencies": ["prettier", "astro-eslint-parser"]
     },
     "apps/web": {
-      "entry": ["src/pages/**/*.{astro,ts,tsx}", "src/emails/*.tsx", "scripts/*.{mjs,ts}"],
+      "entry": ["src/pages/**/*.{astro,ts,tsx}", "src/emails/*.tsx", "scripts/*.{mjs,ts}", "netlify/edge-functions/*.ts"],
       "ignore": ["public/slides/**"],
       "ignoreDependencies": ["@fontsource/figtree"]
     }

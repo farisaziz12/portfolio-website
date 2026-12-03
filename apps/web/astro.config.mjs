@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import react from '@astrojs/react';
-import vercel from '@astrojs/vercel';
+import netlify from '@astrojs/netlify';
 import markdownNegotiation from './src/integrations/markdown-negotiation';
 import { REDIRECTS } from './src/lib/redirects';
 
@@ -18,7 +18,8 @@ export default defineConfig({
         !page.includes('/og/'),
     }),
     react(),
-    // Accept: text/markdown → .md mirrors and a Markdown 404 (Vercel routes).
+    // Markdown headers for the .md mirrors (_headers). Negotiation itself runs
+    // in netlify/edge-functions/markdown-negotiation.ts.
     markdownNegotiation(),
   ],
   vite: {
@@ -32,20 +33,12 @@ export default defineConfig({
       include: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
     },
   },
-  // ISR for SSR pages (e.g. homepage). Never cache API or admin — they use cookies.
-  // Workshop short-path redirects are SSR with Cache-Control: no-store (see [shortPath].astro).
-  adapter: vercel({
-    isr: {
-      expiration: 60 * 60 * 12, // 12 hours — at most twice a day on traffic
-      exclude: [
-        /^\/api\/.+/,
-        /^\/admin(\/.*)?$/,
-        /^\/workshops\/attend\/.+/,
-        // Answers per request: a cached miss would hide a new short path for hours.
-        '/[shortPath]',
-      ],
-    },
-  }),
+  // On-demand routes (home, API, admin, workshop attend, /[shortPath]) run as a
+  // Netlify Function. Nothing is CDN-cached unless the route opts in: the home
+  // page sets Netlify-CDN-Cache-Control itself (see pages/index.astro). API,
+  // admin and short paths never do, because they use cookies or answer per request.
+  // imageCDN off: <Image /> is optimised at build time with sharp, no runtime image service.
+  adapter: netlify({ imageCDN: false }),
   build: {
     inlineStylesheets: 'auto',
   },

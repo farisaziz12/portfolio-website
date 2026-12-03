@@ -6,8 +6,9 @@
     "posthog": {
       "url": "https://mcp.posthog.com/mcp"
     },
-    "vercel": {
-      "url": "https://mcp.vercel.com"
+    "netlify": {
+      "command": "npx",
+      "args": ["-y", "@netlify/mcp"]
     },
     "github": {
       "url": "https://api.githubcopilot.com/mcp/"

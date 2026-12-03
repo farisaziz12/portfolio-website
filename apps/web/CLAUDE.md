@@ -48,7 +48,7 @@ The email routes, each in `src/pages/api/`:
 
 ## Environment variables
 
-All env reads go through `env(key)` in `src/lib/email.ts`. It checks `process.env` first (the only place Vercel exposes non-public vars at runtime in serverless functions), then falls back to `import.meta.env` (which works for `astro dev`). **Do not** read `import.meta.env.RESEND_*` directly — it inlines at build time and ends up `undefined` in production.
+All env reads go through `env(key)` in `src/lib/email.ts`. It checks `process.env` first (the only place Netlify Functions expose non-public vars at runtime), then falls back to `import.meta.env` (which works for `astro dev`). **Do not** read `import.meta.env.RESEND_*` directly — it inlines at build time and ends up `undefined` in production.
 
 | Var | Required? | Used by | Notes |
 |---|---|---|---|
@@ -69,7 +69,7 @@ All env reads go through `env(key)` in `src/lib/email.ts`. It checks `process.en
    RESEND_FROM_EMAIL=noreply@faziz-dev.com
    ```
 2. **Resend dashboard** — verify the sending domain (e.g. `faziz-dev.com`) at <https://resend.com/domains>. Add the SPF / DKIM / DMARC records they generate to your DNS provider. The FROM mailbox doesn't have to actually exist — Resend treats it as a sender identity.
-3. **Vercel** — set both vars on **Production** and **Preview** environments. Vercel build logs won't catch a missing var; the forms will simply fail (503) at runtime. Verify after deploy by submitting a real form and checking you get a reference number.
+3. **Netlify** — set both vars for **Production** and **Deploy Previews**, with the **Functions** scope. Build logs won't catch a missing var; the forms will simply fail (503) at runtime. Verify after deploy by submitting a real form and checking you get a reference number.
 4. **Optional** — if you maintain multiple inboxes, set `INVITE_INBOX` / `MENTORSHIP_INBOX` on Preview deploys so test submissions don't pollute prod inbox.
 5. **Verify** — `isEmailConfigured()` (exported from `lib/email.ts`) returns `false` when either core var is missing. In that state the inquiry routes return HTTP 503 `{ error: 'not-configured' }` and log `not configured … NOT stored`. Watch for that string in logs.
 
@@ -129,7 +129,7 @@ Copy follows `docs/voice.md` (the voice lint scans `src/emails`): no exclamation
 
 ## Gotchas
 
-- **`process.env` first, `import.meta.env` second** (`lib/email.ts`). Vercel inlines `import.meta.env` at build time for non-public vars — they're `undefined` at runtime. The `env()` helper handles this; don't bypass it. See in-code comment in `lib/email.ts`.
+- **`process.env` first, `import.meta.env` second** (`lib/email.ts`). Astro inlines `import.meta.env` at build time for non-public vars — they're `undefined` at runtime. The `env()` helper handles this; don't bypass it. See in-code comment in `lib/email.ts`.
 - **Missing email config is a failure, not a success (V3).** When `RESEND_API_KEY` or `RESEND_FROM_EMAIL` is missing, `/api/invite`, `/api/contact` and `/api/mentorship` return HTTP 503 `{ error: 'not-configured' }` and the forms show "That didn't go through, and nothing was stored." with the text retained. The old silent `{ success: true, warning: 'email-disabled' }` 200 is gone: it showed visitors a success screen for inquiries that were never delivered. Locally (no `.env.local`) this means the forms always fail; to see the accepted state, add real Resend vars or intercept the route in a test (`page.route('**/api/invite', …)` fulfilling `{ ok: true, ref: 'FA-…' }`). `/api/workshop/subscribe` returns 500 when the API key is missing.
 - **Success = Resend accepted the admin notification.** There is no database; the admin email is the store. Never return 200/`ok` before `sendOrLog` for the admin email resolved `ok: true`, and never render a success state on a timer or optimistic update.
 - **Sanity audience lookups stay server-side.** `workshopInstanceByTokenQuery` (attend) / `workshopInstanceBySlugQuery` (follow-up) are the sanctioned lookups. Never accept an audience ID from the request body.

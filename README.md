@@ -53,7 +53,8 @@ Routes live in `apps/web/src/pages`, and the site menu in `apps/web/src/lib/nav.
 
 ## Deploy
 
-Vercel builds the website on every push, using `vercel.json`. GitHub Actions deploys the Studio from `main`
+Netlify builds the website on every push to `main` and every pull request (Deploy Previews), using
+`apps/web/netlify.toml`. GitHub Actions deploys the Studio from `main`
 (`.github/workflows/deploy-studio.yml`).
 
 ## License

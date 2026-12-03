@@ -1,8 +1,8 @@
 /**
  * Shared fetch plumbing for the V3 loaders: failure-tolerant (a CMS outage
  * returns the fallback, never throws) and memoised for a short TTL so a
- * static build that renders 200 pages runs each query once, while the ISR
- * homepage still picks up publishes.
+ * static build that renders 200 pages runs each query once, while the
+ * CDN-cached homepage still picks up publishes.
  */
 import { sanityFetch } from '../client';
 

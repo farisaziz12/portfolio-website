@@ -1,6 +1,6 @@
 # apps/web — the website
 
-Astro 7 site with React islands, served on Vercel. This README is the
+Astro 7 site with React islands, served on Netlify. This README is the
 architecture map; the deeper guides live next to the code:
 
 | Topic | Where |
@@ -25,7 +25,7 @@ npx astro check        # typecheck
 ## How rendering works
 
 - **Everything is prerendered at build time except `/`.** The homepage sets
-  `prerender = false` and is ISR-cached (~12h) so the "Next up" band and
+  `prerender = false` and is CDN-cached (~12h, `Netlify-CDN-Cache-Control`) so the "Next up" band and
   availability labels stay fresh without scheduled redeploys. Static schedule
   pages hide ended items in the browser (`lib/client/expire.ts`) until the next
   Sanity publish rebuild.
