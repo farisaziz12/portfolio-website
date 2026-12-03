@@ -1,0 +1,28 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Monorepo setup: in the Netlify UI, Package directory = apps/web and Base
+# directory = / (repo root), so pnpm installs the whole workspace. Paths below
+# are relative to the base directory, i.e. the repo root.
+[build]
+  command = "pnpm --filter web build"
+  publish = "apps/web/dist"
+  edge_functions = "apps/web/netlify/edge-functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Playwright is only for the slides review tooling; never needed to build the site.
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1"
+
+# Accept: text/markdown → .md mirror or Markdown 404 (src/lib/markdown-negotiation.ts).
+# The header filter keeps browsers from ever invoking it.
+[[edge_functions]]
+  path = "/*"
+  excludedPath = ["/_astro/*", "/slides/*"]
+  function = "markdown-negotiation"
+  [edge_functions.header]
+  accept = "text/markdown"
+
+# The Markdown 404 body is never a 200, even when fetched by name.
+[[edge_functions]]
+  path = "/404.md"
+  function = "markdown-negotiation"

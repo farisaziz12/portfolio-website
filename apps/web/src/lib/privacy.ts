@@ -7,7 +7,7 @@
  */
 
 /** ISO date of the last change to this policy. */
-export const PRIVACY_UPDATED = '2026-11-30';
+export const PRIVACY_UPDATED = '2026-12-03';
 
 export interface PrivacySection {
   id: string;
@@ -63,7 +63,7 @@ export function privacySections(replyTime: string): PrivacySection[] {
       id: 'third-parties',
       heading: 'Other services the pages load',
       body: [
-        'The site runs on Vercel. Like any host, Vercel sees your IP address and browser details when a page loads, and keeps request logs.',
+        'The site runs on Netlify. Like any host, Netlify sees your IP address and browser details when a page loads, and keeps request logs.',
         'Images load from the Sanity CDN, where the site content lives. Videos load from youtube-nocookie.com, which YouTube says sets no tracking cookies until you press play. Discovery call links open Cal.com in a window on this page. On a computer, /pay-it-forward loads the Cal.com calendar as you scroll towards it. What you enter there goes to Cal.com under their own privacy policy.',
       ],
     },

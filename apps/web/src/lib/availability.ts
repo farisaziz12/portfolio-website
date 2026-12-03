@@ -6,7 +6,7 @@
  * As the year rolls forward, every "Available · Q… …" string updates
  * automatically — no manual edits needed.
  *
- * The home page is ISR-cached at 12-hour granularity, so the label
+ * The home page is CDN-cached at 12-hour granularity, so the label
  * refreshes at most twice a day on the live site without a redeploy.
  */
 

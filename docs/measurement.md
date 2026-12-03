@@ -16,7 +16,7 @@ in the PostHog UI (they can't be created from code).
 - Key/host come from `PUBLIC_POSTHOG_KEY` / `PUBLIC_POSTHOG_HOST` env vars
   (host defaults to the EU cloud). The key is never hardcoded — when
   `PUBLIC_POSTHOG_KEY` is unset, analytics is silently disabled, so it must be
-  set in Vercel on **Production and Preview**. Capture is also disabled on
+  set in Netlify for **Production and Deploy Previews**. Capture is also disabled on
   `localhost` so dev never pollutes prod data.
 
 ### Init config highlights

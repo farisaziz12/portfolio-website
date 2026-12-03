@@ -19,10 +19,10 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
+    "@astrojs/netlify": "^8.2.14",
     "@astrojs/react": "^7.0.1",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.4",
-    "@astrojs/vercel": "^11.0.12",
     "@fontsource-variable/figtree": "^5.3.0",
     "@fontsource/figtree": "^5.3.0",
     "@portabletext/types": "^4.0.2",

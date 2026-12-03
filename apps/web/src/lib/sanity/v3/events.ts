@@ -144,7 +144,7 @@ export function normalizeEvent(raw: RawEvent, now = Date.now()): EventEdition {
   };
 }
 
-/** Every event, newest first, normalised. Memoised per build / ISR window. */
+/** Every event, newest first, normalised. Memoised per build / home-page cache window. */
 export function getAllEvents(): Promise<EventEdition[]> {
   return memo('events:all', async () => {
     const raw = await load<RawEvent[]>(allEventsQuery, []);

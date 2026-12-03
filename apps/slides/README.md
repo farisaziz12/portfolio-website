@@ -16,7 +16,7 @@ Conference cuts of one talk are editions: `decks/<talk>/slides.<edition>.md` imp
 slides from `slides.md` and overrides the few that differ. Add `--edition <edition>` to
 `dev`, `review`, `export`, `build` or `publish`. Example: `decks/caching-dark-arts/EDITIONS.md`.
 
-Commit the published folder with the site; Vercel serves it at `/slides/<url-slug>/`.
+Commit the published folder with the site; Netlify serves it at `/slides/<url-slug>/`.
 Raw recordings (`media/source-video/`) and review runs (`artifacts/`) are local only.
 
 **Status:** first visual checkpoint ready for approval. The repository contains a local

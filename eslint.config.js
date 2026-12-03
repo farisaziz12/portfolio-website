@@ -10,7 +10,7 @@ export default tseslint.config(
       '**/node_modules/**',
       '**/dist/**',
       '**/.astro/**',
-      '**/.vercel/**',
+      '**/.netlify/**',
       '**/coverage/**',
       // Slidev workspace (Vue + Node scripts); checked by its own tests and vue-tsc.
       'apps/slides/**',

@@ -8,7 +8,7 @@ description: Add or rename a public page on faziz-dev.com, including the markdow
 Public pages have four surfaces. Shipping only the `.astro` file leaves agents and social cards stale.
 
 1. **HTML** — `apps/web/src/pages/<route>.astro` (or `[slug].astro`). Wrap in `BaseLayout`. Pass `markdownAlternate` (e.g. `"/talks.md"`).
-2. **Markdown mirror** — `apps/web/src/pages/<route>.md.ts` using the same Sanity queries as the HTML page. Content-Type is set in `vercel.json`.
+2. **Markdown mirror** — `apps/web/src/pages/<route>.md.ts` using the same Sanity queries as the HTML page. Content-Type is set by the `_headers` file the build writes (`src/integrations/markdown-negotiation.ts`).
 3. **llms.txt** — add a link in `apps/web/src/pages/llms.txt.ts`.
 4. **OG card** — register the path in `apps/web/src/pages/og/[...slug].png.ts`.
 

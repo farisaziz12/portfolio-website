@@ -382,7 +382,7 @@ async function publish(version) {
     '',
     '1. Commit the build with the source:',
     `   git add ${rel(folder)} ${rel(deck.directory)}`,
-    '2. Push and merge; Vercel deploys the site.',
+    '2. Push and merge; Netlify deploys the site.',
     '3. In Sanity Studio: Event > the session > Slides URL.',
     '   Set it on the session, not the talk, so the event and talk pages both show it.',
   ].join('\n'), 'Published locally')

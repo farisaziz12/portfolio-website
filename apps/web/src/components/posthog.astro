@@ -13,7 +13,7 @@
 // vocabulary is documented in docs/measurement.md — keep it in sync.
 //
 // The key comes exclusively from the environment — never hardcode it here.
-// Set PUBLIC_POSTHOG_KEY in Vercel (Production + Preview) and .env.local for
+// Set PUBLIC_POSTHOG_KEY in Netlify (Production + Deploy Previews) and .env.local for
 // dev; without it, analytics is silently off. Host defaults to the EU cloud.
 const POSTHOG_KEY = import.meta.env.PUBLIC_POSTHOG_KEY || '';
 const POSTHOG_HOST = import.meta.env.PUBLIC_POSTHOG_HOST || 'https://eu.i.posthog.com';

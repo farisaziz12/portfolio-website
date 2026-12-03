@@ -58,7 +58,7 @@ bios and community text, write placeholders and the loaders fill them (`lib/sani
 Jul 2026). Update a metric's value and As-of together. Each `metric` names its group in the label and has an As-of date.
 
 `pnpm --filter web check:stats` fails when any surface disagrees (llms.txt, .md mirrors, meta tags, CMS copy; add
-`--dist .vercel/output/static` after a build to cover every prerendered page), when a count is typed into CMS copy,
+`--dist apps/web/dist` after a build to cover every prerendered page), when a count is typed into CMS copy,
 or when CMS copy says Faris is based in Zurich (he's in Geneva).
 
 Shared vocabulary (roles, topics, platforms, statuses) lives in `packages/shared/src/content-model.ts` and is used
@@ -68,7 +68,7 @@ by both the Studio option lists and the site.
 
 | Page | Content |
 |---|---|
-| `/` | `homePage` (hero, featured refs, praise refs, community ref) + upcoming events, writing, stats (ISR ~12h) |
+| `/` | `homePage` (hero, featured refs, praise refs, community ref) + upcoming events, writing, stats (CDN-cached ~12h) |
 | `/speaking` | `speakerProfile` (topicClusters, formats), upcoming events, stats, praise |
 | `/talks`, `/talks/[slug]` | `talk` + every session referencing it (history, recordings), praise about it, podcasts with `relatedTalk` |
 | `/events`, `/events/[slug]` | `event` editions + sessions (role filter), photos (`media.event`) |
@@ -190,13 +190,13 @@ Merges touching `apps/studio/**` deploy the hosted Studio via `.github/workflows
 
 ## When the site updates
 
-Every page except the home page is static: built once, served from the CDN. The home page uses Vercel ISR and
-regenerates at most twice a day (`astro.config.mjs`, 12h TTL). Three things keep content current without a
+Every page except the home page is static: built once, served from the CDN. The home page is rendered on demand and
+CDN-cached for 12 hours (`Netlify-CDN-Cache-Control` in `pages/index.astro`), so it regenerates at most twice a day. Three things keep content current without a
 scheduled full rebuild:
 
-1. **Publishing in Sanity rebuilds the site.** A Sanity webhook calls the Vercel deploy hook on every publish or delete,
+1. **Publishing in Sanity rebuilds the site.** A Sanity webhook calls the Netlify build hook on every publish or delete,
    so an edit is live once that build finishes.
-2. **Homepage ISR rolls time-based bands forward.** "Next up" and availability labels regenerate when the 12h cache
+2. **The homepage cache rolls time-based bands forward.** "Next up" and availability labels regenerate when the 12h cache
    expires on traffic — no cron deploy. Event status is computed in each event's own timezone.
 3. **The browser drops anything that ended between builds.** Upcoming items on static pages (`/events`, `/speaking`,
    `/talks`, `/invite`) carry `data-until` (the end of the event's last day, in its timezone); `lib/client/expire.ts`
@@ -205,10 +205,10 @@ scheduled full rebuild:
 
 ### One-time setup
 
-1. **Vercel deploy hook**: Vercel → the project → Settings → Git → Deploy Hooks → name it "Sanity publish", branch
-   `main` → copy the URL. Treat it like a password (anyone with it can trigger builds).
+1. **Netlify build hook**: Netlify → the project → Project configuration → Build & deploy → Continuous deployment →
+   Build hooks → Add build hook → name it "Sanity publish", branch `main` → copy the URL. Treat it like a password (anyone with it can trigger builds).
 2. **Sanity webhook**: sanity.io/manage → the project → API → Webhooks → Create:
-   - URL: the deploy hook URL · Dataset: `production` · Trigger on: Create, Update, Delete
+   - URL: the build hook URL · Dataset: `production` · Trigger on: Create, Update, Delete
    - Filter: `!(_id in path("drafts.**"))` (drafts don't rebuild; publishing does)
    - HTTP method: POST · leave Projection empty · API version: latest
 

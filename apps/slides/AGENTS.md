@@ -65,17 +65,16 @@ Faris's rule for every PR that adds or changes a deck:
 - Embed screenshots of every new or changed slide in the PR description, taken
   from `pnpm slides review <talk>` (final click state). For a changed slide,
   show before and after.
-- Put the full preview link of the deck in the description: the branch's Vercel
-  preview URL plus the published path, for example
-  `https://portfolio-website-git-<branch-with-slashes-as-dashes>-farisaziz12.vercel.app/slides/<url>/`.
-  If Vercel shortens the branch alias, copy the URL from the Vercel bot comment.
+- Put the full preview link of the deck in the description: the PR's Netlify
+  Deploy Preview URL plus the published path, for example
+  `https://deploy-preview-<PR number>--faziz-dev.netlify.app/slides/<url>/`.
+  Copy the exact URL from the Netlify bot comment if it differs.
 - Run `pnpm slides publish <talk>` in the PR so the preview path exists.
 - Host screenshots on an orphan branch named `pr-assets/<PR number>` (files at
   its root) and link them as
   `https://github.com/farisaziz12/portfolio-website/blob/pr-assets/<n>/<file>.png?raw=true`,
-  so the images never land in `main`.
-  Add a root `vercel.json` containing `{ "ignoreCommand": "exit 0" }` before the
-  first push, or Vercel tries to build the branch and the preview fails.
+  so the images never land in `main`. Netlify only builds `main` and pull
+  requests, so the branch never triggers a deploy.
 
 ## Agent-first authoring
 

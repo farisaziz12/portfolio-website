@@ -1,6 +1,7 @@
 ---
-// Home page is server-rendered + ISR-cached at the edge so the "Next up" strip
-// stays fresh without a redeploy. Revalidates every 12 hours (configured in astro.config.mjs).
+// Home page is server-rendered and CDN-cached so the "Next up" strip stays
+// fresh without a redeploy: Netlify keeps it for 12 hours, then serves the stale
+// copy while it renders a new one. A deploy clears it.
 export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -26,6 +27,9 @@ import {
   type FeaturedItem,
 } from '../lib/sanity/v3';
 
+/** At most twice a day on traffic. */
+const HOME_CACHE_SECONDS = 60 * 60 * 12;
+
 const home = await getHomePage();
 const [settings, profile, featured, praise, community, communityMetrics, upcoming, stats, writing] = await Promise.all([
   getSiteSettings(),
@@ -38,6 +42,10 @@ const [settings, profile, featured, praise, community, communityMetrics, upcomin
   getSpeakingStats(),
   getWriting(),
 ]);
+
+Astro.response.headers.set('Netlify-CDN-Cache-Control', `public, durable, s-maxage=${HOME_CACHE_SECONDS}, stale-while-revalidate=${HOME_CACHE_SECONDS}`);
+// Markdown clients get /home.md from the edge function; this keeps shared caches downstream apart.
+Astro.response.headers.set('Vary', 'Accept');
 
 const kicker = home.kicker || settings.nowLine;
 

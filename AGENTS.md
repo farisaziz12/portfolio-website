@@ -8,7 +8,7 @@ This file is the always-on map. Do **not** copy long guides into chat — open t
 
 | Piece | Where | Notes |
 |---|---|---|
-| Astro 7 + React islands | `apps/web` | Vercel. Homepage is ISR (`prerender = false`); everything else is prerendered. |
+| Astro 7 + React islands | `apps/web` | Netlify (`apps/web/netlify.toml`). Homepage is SSR, CDN-cached 12h (`prerender = false`); everything else is prerendered. |
 | Sanity v3 | `apps/studio` | Content model V3 (editions → sessions with roles). All GROQ lives in the loaders in `apps/web/src/lib/sanity/v3/`. Vocabulary: `packages/shared/src/content-model.ts`. |
 | Design System v3 | `apps/web/src/styles/tokens.css`, `ds.css`, `components/v3/` | "Panels & Bands": Figtree, yellow accent, skewed bands. Rules: `docs/ui-rules.md`. Guardrails: `apps/web/scripts/ui-guardrails.mjs`. |
 | Resend + React Email | `apps/web/src/emails`, `apps/web/src/pages/api` | No `mailto:` on the site. Spec: `apps/web/CLAUDE.md`. |
@@ -36,7 +36,7 @@ pnpm --filter web lint:conventions
 pnpm --filter web typecheck     # astro check
 pnpm test         # loader contract tests + migration tests
 pnpm voice:cms    # AI-tell report for Sanity content (SANITY_FIXTURES=1 offline, --json for agents)
-pnpm --filter web check:stats   # sessions/countries agree everywhere (live Sanity; --dist .vercel/output/static after a build)
+pnpm --filter web check:stats   # sessions/countries agree everywhere (live Sanity; --dist apps/web/dist after a build)
 ```
 
 The site must still render without Sanity/Resend/PostHog credentials (empty states / hardcoded proof fallbacks). Missing env is not a crash.
@@ -51,7 +51,7 @@ The site must still render without Sanity/Resend/PostHog credentials (empty stat
 | Copy, bios, talks, events, quotes | Sanity, not code (defaults: `apps/web/src/lib/sanity/v3/defaults.ts`) |
 | Which Sanity fields a page gets | the loader in `apps/web/src/lib/sanity/v3/` |
 | Colours, type, spacing | `apps/web/src/styles/tokens.css`, then `ds.css` |
-| Redirects, caching | `apps/web/astro.config.mjs` |
+| Redirects, caching | `apps/web/astro.config.mjs` (home page cache header: `pages/index.astro`; hosting: `apps/web/netlify.toml`) |
 | Social cards | `apps/web/src/pages/og/[...slug].png.ts` |
 
 ## Canonical docs (read, don't duplicate)
@@ -92,7 +92,7 @@ Project servers live in `.cursor/mcp.json` (OAuth, no secrets in git):
 |---|---|
 | Sanity | Schema, GROQ, documents — never guess field names |
 | PostHog | Event inventory, insights, docs — don't invent event names |
-| Vercel | Preview deploys, runtime logs, env |
+| Netlify | Deploy Previews, function and edge logs, env |
 | GitHub | PRs, checks, review threads |
 
 Authenticate in Cursor (Customize → MCP) if a server shows `needsAuth`. Do not put tokens in `mcp.json`.

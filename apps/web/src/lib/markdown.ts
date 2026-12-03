@@ -9,7 +9,7 @@
  * type="text/markdown">` in each page head + /llms.txt index.
  *
  * Content negotiation: `Accept: text/markdown` on a page URL (including `/`)
- * is rewritten to its mirror by Vercel routes, and unknown paths get the
+ * is rewritten to its mirror by a Netlify Edge Function, and unknown paths get the
  * Markdown 404 (pages/404.md.ts). See lib/markdown-negotiation.ts.
  */
 import { ordinalDate } from './ordinal';
