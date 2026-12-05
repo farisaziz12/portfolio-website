@@ -55,7 +55,7 @@ export function negotiablePages(files: string[]): string[] {
 export function mirrorFor(pathname: string): { path: string; status: number } | null {
   if (pathname === '/') return { path: HOME_MD, status: 200 };
   const page = pathname.replace(/\/+$/, '');
-  // Short-path misses send Markdown clients to /404 (pages/[shortPath].astro).
+  // /404 itself (workshop-link misses redirect there: pages/workshops/attend/[token].astro).
   if (page === '/404') return { path: NOT_FOUND_MD, status: 404 };
   if (page === '/home' || page.endsWith('.md')) return null;
   return { path: `${page}.md`, status: 200 };

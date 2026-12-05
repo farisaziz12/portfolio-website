@@ -3,6 +3,7 @@ import { GeneralSubscribeConfirmEmail } from '../emails/GeneralSubscribeConfirmE
 import { sanityFetch } from './sanity/client'
 import { workshopInstanceByTokenQuery } from './sanity/workshop-queries'
 import { env, getFrom, resend, sendOrLog } from './email'
+import { workshopAttendUrl } from 'shared'
 
 const GLOBAL_AUDIENCE_ID = env('RESEND_AUDIENCE_ID')
 const FROM = getFrom('Faris Aziz')
@@ -126,7 +127,7 @@ export async function subscribeContact(input: SubscribeInput): Promise<Subscribe
         event: event || '',
         workshopTitle: instanceTitle,
         repoUrl,
-        attendUrl: `https://faziz-dev.com/workshops/attend/${attendToken}`,
+        attendUrl: workshopAttendUrl(attendToken),
       }),
     })
   } else if (source === 'website') {

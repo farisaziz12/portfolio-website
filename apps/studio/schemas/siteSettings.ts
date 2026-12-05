@@ -24,7 +24,7 @@ export default defineType({
       name: 'siteUrl',
       title: 'Site URL',
       type: 'url',
-      description: 'The canonical URL of the site (e.g., "https://faziz-dev.com")',
+      description: 'The canonical URL of the site (e.g., "https://farisaziz.com")',
       validation: (Rule) => Rule.required(),
     }),
     defineField({

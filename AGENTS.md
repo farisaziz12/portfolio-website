@@ -51,7 +51,7 @@ The site must still render without Sanity/Resend/PostHog credentials (empty stat
 | Copy, bios, talks, events, quotes | Sanity, not code (defaults: `apps/web/src/lib/sanity/v3/defaults.ts`) |
 | Which Sanity fields a page gets | the loader in `apps/web/src/lib/sanity/v3/` |
 | Colours, type, spacing | `apps/web/src/styles/tokens.css`, then `ds.css` |
-| Redirects, caching | `apps/web/astro.config.mjs` (home page cache header: `pages/index.astro`; hosting: `apps/web/netlify.toml`) |
+| Redirects, caching | retired paths: `apps/web/src/lib/redirects.ts`; old domain → farisaziz.com: `apps/web/src/lib/host-redirects.ts` (runbook `docs/domain-cutover.md`); home page cache header: `pages/index.astro`; hosting: `apps/web/netlify.toml` |
 | Social cards | `apps/web/src/pages/og/[...slug].png.ts` |
 
 ## Canonical docs (read, don't duplicate)
