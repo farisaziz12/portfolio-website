@@ -46,7 +46,7 @@ const description = `${talks.length} conference talks on production engineering,
 >
   <header class="ds-wrap thead">
     <div class="thead__main">
-      <p class="ds-kicker"><a href="/speaking" class="is-muted thead__crumb">Speaking</a><span aria-hidden="true"> · </span>Talk catalogue</p>
+      <p class="ds-kicker"><a href="/speaking" class="ds-crumb">Speaking</a><span aria-hidden="true"> · </span>Talk catalogue</p>
       <h1 class="ds-h1 thead__h1">My talks</h1>
       <p class="ds-lede thead__lede">
         Every talk is what I call an accordion talk. It grows or shrinks in time, breadth and depth to fit your
@@ -99,8 +99,6 @@ const description = `${talks.length} conference talks on production engineering,
 <style>
   .thead { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 40px; padding-top: 48px; padding-bottom: 32px; }
   .thead__main { display: flex; flex-direction: column; gap: 14px; max-width: 640px; min-width: 0; }
-  .thead__crumb { color: rgb(var(--text-muted)); text-decoration: none; }
-  .thead__crumb:hover { color: rgb(var(--text)); }
   .thead__h1 { font-size: clamp(38px, 5.8vw, 52px); }
   .thead__lede { font-size: 17px; }
   .thead__jump { display: flex; flex-direction: column; gap: 2px; padding-left: 20px; border-left: 1px solid rgb(var(--hairline)); flex: none; }

@@ -85,7 +85,7 @@ const description = [
     <div class="evp__main">
       <header class="evp__head">
         <p class="ds-kicker">
-          <a href="/events" class="is-muted evp__crumb">Events</a><span aria-hidden="true"> · </span>{kindLabel(e)}<span aria-hidden="true"> · </span>{e.isUpcoming ? 'Upcoming' : 'Past'}
+          <a href="/events" class="ds-crumb">Events</a><span aria-hidden="true"> · </span>{kindLabel(e)}<span aria-hidden="true"> · </span>{e.isUpcoming ? 'Upcoming' : 'Past'}
         </p>
         <h1 class="ds-h1 evp__title">{e.title}</h1>
         <p class="evp__facts">
@@ -129,8 +129,6 @@ const description = [
   .evp { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 56px; padding-top: 48px; padding-bottom: 64px; }
   .evp__main { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
   .evp__head { display: flex; flex-direction: column; gap: 14px; }
-  .evp__crumb { text-decoration: none; }
-  .evp__crumb:hover { color: rgb(var(--text)); }
   .evp__title { font-size: clamp(38px, 6vw, 52px); overflow-wrap: anywhere; }
   .evp__facts { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; font-size: 15px; color: rgb(var(--text-muted)); }
   .evp__facts strong { color: rgb(var(--text)); }

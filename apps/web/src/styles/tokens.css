@@ -51,6 +51,10 @@
   --panel-btn: var(--c-ink);
   --panel-btn-text: var(--c-cream);
   --danger: var(--c-danger);
+  /* Focus ring: needs 3:1 against what it sits on. Yellow on ink; on the cream
+     panel (and the cream ground in light) it is blue. */
+  --focus: var(--c-yellow);
+  --panel-focus: var(--c-blue-text);
 
   /* Role identities: what I did at an event (ROLE_BUCKETS). --role-* fills pills,
      dots and badge edges; --role-*-ink is the same identity as text. */
@@ -141,6 +145,8 @@
   --panel-btn: var(--c-yellow);
   --panel-btn-text: var(--c-ink);
   --danger: 178 52 34;           /* #B23422 */
+  --focus: var(--c-blue-text);
+  --panel-focus: var(--c-yellow);
   --ink-on-signal: var(--c-cream);
   --role-attended: 168 160 148;      /* #A8A094 */
   --role-spoke-ink: var(--c-yellow-text);

@@ -17,6 +17,7 @@ subset: `apps/web/scripts/ui-guardrails.mjs` + `conventions.mjs` (`pnpm lint`).
 | `--yellow` | `#F4C63A` | same | **The single accent**: primary buttons, bands, active pills, big numbers |
 | `--accent-text` | yellow | `#17688F` | Kickers and small accent text (yellow text fails on cream) |
 | `--blue` | `#2E88B8` | same | Only as the band edge, video tiles |
+| `--focus` / `--panel-focus` | yellow / `#17688F` | `#17688F` / yellow | Focus ring on the ground / inside `.ds-panel` |
 | `--panel*` | cream panel, ink text | ink panel, cream text | The one invitation panel per page |
 | `--role-spoke` / `-workshop` / `-hosted` / `-attended` | yellow / blue / `#6CC48C` green / faint | same fills; `-ink` text variants darken | **Role identity only**: what Faris did at an event. Set `data-bucket` on the element; use `.ds-role` badges and `FilterPills` `bucket` |
 
@@ -65,7 +66,9 @@ evidence, illustrations provide character.
 ## 5. Interaction and motion
 
 - Hover = colour swap only (yellow ↔ cream buttons, border → yellow on cards, text → yellow on rows). No hover motion.
-- Focus: `outline: 3px solid yellow; outline-offset: 2px` on everything (global).
+- Focus: `outline: 3px solid rgb(var(--focus)); outline-offset: 2px` on everything (global). `--focus` is yellow on
+  ink and blue on cream (light theme, and inside the cream panel), so the ring keeps 3:1 against what it sits on.
+  Custom rings use the token, never `--yellow`.
 - Filters (`FilterPills`): instant, URL-synced (`?topic=`), items fade in 150ms; reduced motion = none.
 - No scroll hijacking, cursor effects, looping decoration or autoplay video. `ds-reveal` is a fade only.
 - The home opener: once per session, Skip + Esc from 0s, nav usable underneath, reduced motion → static frame.
@@ -74,7 +77,7 @@ evidence, illustrations provide character.
 ## 6. Accessibility
 
 WCAG 2.2 AA in both themes. Touch targets ≥ 44px. One `<h1>` per page; logical heading order. Every image has alt
-text (decorative art gets `alt=""`). Filters are `<button aria-pressed>`; segmented controls have `aria-pressed`
+text (decorative art gets `alt=""`). Links inside text are underlined, never colour only (`ds-textlink`; `ds-crumb` for a breadcrumb in a kicker). Filters are `<button aria-pressed>`; segmented controls have `aria-pressed`
 or tab semantics; forms use `aria-invalid` + visible messages and move focus to the first error. Check 390px, 320px,
 tablet and 200% zoom: no horizontal scroll.
 

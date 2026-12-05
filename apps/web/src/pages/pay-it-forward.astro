@@ -146,6 +146,7 @@ const description = `${C.lede} Careers, getting visible, public speaking, meetup
   .pif-booked {
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px 48px; margin-top: 40px; padding: 32px 40px;
     border-radius: var(--radius-card); background: rgb(var(--panel)); color: rgb(var(--panel-text));
+    --focus: var(--panel-focus);
   }
   .pif-booked[hidden] { display: none; }
   .pif-booked__kicker, .pif-booked__label { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
@@ -217,6 +218,8 @@ const description = `${C.lede} Careers, getting visible, public speaking, meetup
   .pif-close {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 32px; padding: 44px 52px;
     border-radius: var(--radius-card); background: rgb(var(--yellow)); color: rgb(var(--c-ink));
+    /* A yellow ring vanishes on yellow: focus in ink here. */
+    --focus: var(--c-ink);
   }
   .pif-close__title { font-size: clamp(30px, 4.6vw, 56px); font-weight: 900; letter-spacing: -0.05em; line-height: 1; }
   /* On yellow, the ink button swaps to cream (the default hover is yellow). */

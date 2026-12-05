@@ -39,7 +39,7 @@ const schema = [
   band={false}
 >
   <SkewHero image={hero} imageAlt={heroAlt} height={440}>
-    <p class="ds-kicker"><a href="/speaking" class="is-muted ws-crumb">Speaking</a><span aria-hidden="true"> · </span>Workshops</p>
+    <p class="ds-kicker"><a href="/speaking" class="ds-crumb">Speaking</a><span aria-hidden="true"> · </span>Workshops</p>
     <h1 class="ds-h1 ws-h1">Hands-on workshops. You keep the repo.</h1>
     <p class="ds-lede ws-lede">{lede}</p>
   </SkewHero>
@@ -69,8 +69,6 @@ const schema = [
 </BaseLayout>
 
 <style>
-  .ws-crumb { text-decoration: none; }
-  .ws-crumb:hover { color: rgb(var(--text)); }
   .ws-h1 { font-size: clamp(38px, 6vw, 52px); }
   .ws-lede { font-size: 17px; max-width: 44ch; }
 

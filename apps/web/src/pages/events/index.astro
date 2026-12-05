@@ -40,7 +40,7 @@ const schema = [
   <div class="ds-wrap">
     <header class="ev-hero">
       <div class="ev-hero__main">
-        <p class="ds-kicker"><a href="/speaking" class="is-muted ev-crumb">Speaking</a><span aria-hidden="true"> · </span>Events</p>
+        <p class="ds-kicker"><a href="/speaking" class="ds-crumb">Speaking</a><span aria-hidden="true"> · </span>Events</p>
         <h1 class="ds-h1">My upcoming events, and all the past ones.</h1>
       </div>
       <p class="ds-lede ev-hero__lede">
@@ -74,8 +74,6 @@ const schema = [
 <style>
   .ev-hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px 48px; padding: 48px 0 36px; }
   .ev-hero__main { display: flex; flex-direction: column; gap: 14px; max-width: 700px; }
-  .ev-crumb { text-decoration: none; }
-  .ev-crumb:hover { color: rgb(var(--text)); }
   .ev-hero .ds-h1 { font-size: clamp(38px, 6vw, 52px); }
   .ev-hero__lede { font-size: 15px; max-width: 34ch; margin: 0; color: rgb(var(--text-muted)); }
 
