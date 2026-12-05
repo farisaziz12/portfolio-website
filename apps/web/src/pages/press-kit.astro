@@ -17,7 +17,7 @@ const riderGroups = [...new Set(profile.rider.map((r) => r.label))].map(
   (label) => [label, profile.rider.filter((r) => r.label === label).map((r) => r.body)] as const,
 );
 const links = [
-  { kind: 'site', url: 'https://faziz-dev.com' },
+  { kind: 'site', url: 'https://farisaziz.com' },
   ...(['linkedin', 'bluesky', 'twitter'] as const)
     .filter((k) => profile.links[k])
     .map((k) => ({ kind: k, url: profile.links[k]! })),

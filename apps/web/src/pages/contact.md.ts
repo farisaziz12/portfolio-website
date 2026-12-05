@@ -1,8 +1,7 @@
 import type { APIRoute } from 'astro';
 import { mdResponse } from '../lib/markdown';
 import { getProfile } from '../lib/sanity/v3';
-
-const SITE = 'https://faziz-dev.com';
+import { SITE } from '../lib/site-url';
 
 export const GET: APIRoute = async () => {
   const profile = await getProfile();

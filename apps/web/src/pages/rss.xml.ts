@@ -1,3 +1,4 @@
+import { SITE } from '../lib/site-url';
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { TOPIC_SHORT } from 'shared';
@@ -5,12 +6,12 @@ import { getWriting } from '../lib/sanity/v3';
 
 /** Writing feed: posts on this site, plus articles, podcasts and video elsewhere (as links). */
 export async function GET(context: APIContext) {
-  const site = context.site ?? new URL('https://faziz-dev.com');
+  const site = context.site ?? new URL(SITE);
   const items = await getWriting();
 
   return rss({
     title: 'Faris Aziz: writing & conversations',
-    description: 'Posts on faziz-dev.com, plus guest articles, podcasts and video by Faris Aziz.',
+    description: 'Posts on farisaziz.com, plus guest articles, podcasts and video by Faris Aziz.',
     site,
     items: items.slice(0, 50).map((i) => ({
       title: i.isInternal ? i.title : `${i.title} (${i.source})`,

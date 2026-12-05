@@ -100,7 +100,7 @@ export async function renderOgCard(card: OgCard): Promise<Uint8Array<ArrayBuffer
           <div style="display:flex; color:${CREAM}; font-weight:800; font-size:24px; letter-spacing:-0.5px;">Faris Aziz</div>
           <div style="display:flex; margin-left:16px; color:${FAINT}; font-size:20px;">${esc(clamp(byline, 60))}</div>
         </div>
-        <div style="display:flex; color:${YELLOW}; font-size:20px; font-weight:700;">${esc(card.footer || 'faziz-dev.com')}</div>
+        <div style="display:flex; color:${YELLOW}; font-size:20px; font-weight:700;">${esc(card.footer || 'farisaziz.com')}</div>
       </div>
       <div style="display:flex; position:absolute; left:0; bottom:0; width:144px; height:8px; background:${BLUE};"></div>
       <div style="display:flex; position:absolute; left:144px; right:0; bottom:0; height:8px; background:${YELLOW};"></div>

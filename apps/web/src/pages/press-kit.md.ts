@@ -3,8 +3,8 @@ import { SPRITES } from '../lib/sprites';
 import { mdResponse } from '../lib/markdown';
 import { getProfile, monthYear } from '../lib/sanity/v3';
 import { BIO_TABS, pressPhotoView, wordCount, type PressPhotoView } from '../lib/press';
+import { SITE } from '../lib/site-url';
 
-const SITE = 'https://faziz-dev.com';
 const NAMES = { linkedin: 'LinkedIn', bluesky: 'Bluesky', twitter: 'X', github: 'GitHub' } as const;
 
 export const GET: APIRoute = async () => {

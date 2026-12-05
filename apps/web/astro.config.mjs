@@ -4,10 +4,11 @@ import react from '@astrojs/react';
 import netlify from '@astrojs/netlify';
 import markdownNegotiation from './src/integrations/markdown-negotiation';
 import { REDIRECTS } from './src/lib/redirects';
+import { SITE } from './src/lib/site-url';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://faziz-dev.com',
+  site: SITE,
   // Retired URLs; the list lives in src/lib/redirects.ts (loaders read it too).
   redirects: REDIRECTS,
   integrations: [

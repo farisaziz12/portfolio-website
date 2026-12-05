@@ -1,5 +1,5 @@
 ---
-import { communityOrganization, personContactPoints } from '../../lib/seo';
+import { communityOrganization, personContactPoints, SITE } from '../../lib/seo';
 
 interface SocialLinks {
   twitterUrl?: string;
@@ -69,7 +69,7 @@ const {
   noindex = false,
 } = Astro.props;
 
-const siteUrl = propSiteUrl || import.meta.env.SITE || 'https://faziz-dev.com';
+const siteUrl = Astro.site?.origin || propSiteUrl || SITE;
 const canonicalUrl = new URL(pathname, siteUrl).href;
 const imageUrl = image.startsWith('http') ? image : new URL(image, siteUrl).href;
 const fullTitle = title.includes(siteName) ? title : `${title} | ${siteName}`;

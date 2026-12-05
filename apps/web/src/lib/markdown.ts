@@ -13,6 +13,7 @@
  * Markdown 404 (pages/404.md.ts). See lib/markdown-negotiation.ts.
  */
 import { ordinalDate } from './ordinal';
+import { SITE } from './site-url';
 
 import { getCommunities, getProfile } from './sanity/v3';
 
@@ -34,7 +35,7 @@ async function footer(): Promise<string> {
 ---
 
 ${who}. ${profile.travelBase}.
-Site: https://faziz-dev.com · Invite to speak: https://faziz-dev.com/invite · Services: https://faziz-dev.com/services · Mentorship: https://faziz-dev.com/mentorship · Index for agents: https://faziz-dev.com/llms.txt
+Site: ${SITE} · Invite to speak: ${SITE}/invite · Services: ${SITE}/services · Mentorship: ${SITE}/mentorship · Index for agents: ${SITE}/llms.txt
 ${links}
 `;
 }

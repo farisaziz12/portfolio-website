@@ -4,8 +4,9 @@
  * The Person node lives in SEO.astro with a stable `#person` @id.
  */
 import { eventPlace, type EventEdition, type TalkWithHistory } from './sanity/v3';
+import { SITE } from './site-url';
 
-export const SITE = 'https://faziz-dev.com';
+export { SITE };
 const PERSON = { '@id': `${SITE}/#person` };
 
 /**

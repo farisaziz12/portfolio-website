@@ -1,4 +1,4 @@
-# faziz-dev.com — crawlers (including AI crawlers) explicitly welcome.
+# farisaziz.com — crawlers (including AI crawlers) explicitly welcome.
 # This is a personal portfolio: every crawl is marketing.
 
 User-agent: *
@@ -20,4 +20,4 @@ User-agent: CCBot
 User-agent: meta-externalagent
 Allow: /
 
-Sitemap: https://faziz-dev.com/sitemap-index.xml
+Sitemap: https://farisaziz.com/sitemap-index.xml

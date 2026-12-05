@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { SITE } from '../lib/site-url';
 
 /**
  * /llms-full.txt: every markdown mirror concatenated, for agents that want the
@@ -39,7 +40,7 @@ export const GET: APIRoute = async (ctx) => {
       const res = await handler(ctx);
       if (res instanceof Response && res.ok) {
         const path = key.replace('./', '/').replace('.md.ts', '.md');
-        parts.push(`<!-- source: https://faziz-dev.com${path} -->\n\n${(await res.text()).trim()}`);
+        parts.push(`<!-- source: ${SITE}${path} -->\n\n${(await res.text()).trim()}`);
       }
     } catch {
       // A failing mirror is skipped, never fatal.

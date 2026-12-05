@@ -1,8 +1,7 @@
 import type { APIRoute } from 'astro';
 import { mdResponse } from '../lib/markdown';
 import { PAY_IT_FORWARD_CAL, PAY_IT_FORWARD_COPY as C, STARTERS, starterHref } from '../lib/pay-it-forward';
-
-const SITE = 'https://faziz-dev.com';
+import { SITE } from '../lib/site-url';
 
 export const GET: APIRoute = () => {
   const body = [

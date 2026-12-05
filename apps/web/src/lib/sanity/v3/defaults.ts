@@ -9,7 +9,7 @@ export const DEFAULT_NOW_LINE = 'Software engineer · speaker · ZurichJS co-fou
 
 export const DEFAULT_SITE: SiteSettings = {
   siteTitle: 'Faris Aziz',
-  siteUrl: 'https://faziz-dev.com',
+  siteUrl: 'https://farisaziz.com',
   nowLine: DEFAULT_NOW_LINE,
   metaDescription:
     'Faris Aziz: software engineer, conference speaker and ZurichJS co-founder in Geneva. Talks and workshops on production engineering, payments at scale and technical leadership.',

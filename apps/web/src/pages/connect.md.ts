@@ -1,8 +1,7 @@
 import type { APIRoute } from 'astro';
 import { mdResponse } from '../lib/markdown';
 import { getAboutPage, getProfile, getSiteSettings, getSpeakingStats, basedIn, asOfLabel, speakingLine } from '../lib/sanity/v3';
-
-const SITE = 'https://faziz-dev.com';
+import { SITE } from '../lib/site-url';
 
 export const GET: APIRoute = async () => {
   const [profile, settings, about, stats] = await Promise.all([

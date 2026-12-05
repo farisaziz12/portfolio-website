@@ -1,12 +1,11 @@
 import type { APIRoute } from 'astro';
 import { roleLabel } from '../lib/events-view';
-import { PUBLIC_EMAIL } from '../lib/seo';
+import { PUBLIC_EMAIL, SITE } from '../lib/seo';
 import { getCatalogueTalks, getPrimaryCommunity, getProfile, getSiteSettings, getSpeakingStats, getUpcomingEvents, getWorkshops, fullDate, eventPlace, asOfLabel, speakingLine } from '../lib/sanity/v3';
 
 // llms.txt per https://llmstxt.org: a markdown index for LLMs and agents.
 // Links point at the .md mirrors, which carry the same Sanity content as the
 // HTML pages with none of the markup. /llms-full.txt concatenates them.
-const SITE = 'https://faziz-dev.com';
 
 export const GET: APIRoute = async () => {
   const [talks, workshops, stats, profile, settings, upcoming, community] = await Promise.all([

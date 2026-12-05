@@ -7,7 +7,7 @@ import { PRIVACY_LEDE, PRIVACY_UPDATED, privacySections } from '../lib/privacy';
 export const GET: APIRoute = async () => {
   const profile = await getProfile();
   const body = [
-    `# Privacy: what faziz-dev.com collects`,
+    `# Privacy: what farisaziz.com collects`,
     ``,
     `> ${PRIVACY_LEDE}`,
     ``,

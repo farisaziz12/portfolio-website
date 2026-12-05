@@ -3,8 +3,8 @@ import { mdResponse } from '../lib/markdown';
 import { INVITE_KINDS } from '../lib/invite-kinds';
 import { AVAILABILITY_STATUSES } from 'shared';
 import { dayMonth, eventPlace, getAvailability, getProfile, getUpcomingEngagements, yearOf } from '../lib/sanity/v3';
+import { SITE } from '../lib/site-url';
 
-const SITE = 'https://faziz-dev.com';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 export const GET: APIRoute = async () => {

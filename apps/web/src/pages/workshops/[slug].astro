@@ -4,7 +4,7 @@ import AgendaSwitch from '../../components/workshops/AgendaSwitch.astro';
 import WorkshopAside from '../../components/workshops/WorkshopAside.astro';
 import PraiseCard from '../../components/v3/PraiseCard.astro';
 import { getPraiseFor, getWorkshops, type WorkshopWithHistory } from '../../lib/sanity/v3';
-import { breadcrumbs } from '../../lib/seo';
+import { breadcrumbs, SITE } from '../../lib/seo';
 import { deliveryLine, excerpt, pillarLabel } from '../../lib/workshops-view';
 
 export async function getStaticPaths() {
@@ -33,10 +33,10 @@ const schema = [
   ]),
   {
     '@type': 'Course',
-    '@id': `https://faziz-dev.com/workshops/${w.slug}#workshop`,
+    '@id': `${SITE}/workshops/${w.slug}#workshop`,
     name: w.title,
     ...(intro ? { description: intro } : {}),
-    provider: { '@id': 'https://faziz-dev.com/#person' },
+    provider: { '@id': `${SITE}/#person` },
     ...(w.prerequisites.length ? { coursePrerequisites: w.prerequisites } : {}),
   },
 ];
