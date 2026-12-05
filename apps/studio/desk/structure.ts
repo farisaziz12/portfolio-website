@@ -123,14 +123,10 @@ export const deskStructure = (S: StructureBuilder) =>
           S.list()
             .title('Legacy V2 types')
             .items([
-              typeList(S, 'socialPost', 'Social posts → Praise'),
               typeList(S, 'testimonial', 'Testimonials → Praise'),
               typeList(S, 'impactMetricV2', 'Impact metrics (enhanced) → Metric'),
               typeList(S, 'impactMetric', 'Impact metrics (v1) → Metric'),
               typeList(S, 'impactCategory', 'Impact categories (unused)'),
-              typeList(S, 'impactPage', 'Impact page settings (unused)'),
-              typeList(S, 'servicePage', 'Service page (unused)'),
-              typeList(S, 'siteNavigation', 'Site navigation (unused)'),
             ])
         ),
     ]);

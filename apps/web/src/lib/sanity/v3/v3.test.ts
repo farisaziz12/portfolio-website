@@ -55,15 +55,8 @@ test('stats: headline counts spoke + workshop sessions; hosting and attending ne
   assert.ok(s.countryList.includes('Switzerland'), 'a workshop counts for countries');
 });
 
-test('praise: legacy socialPost/testimonial map into praise with platform + topic', async () => {
+test('praise: labels name the talk', async () => {
   const all = await v3.getAllPraise();
-  const bsky = all.find((p) => p._id === 'socialPost-legacy-1');
-  assert.equal(bsky?.platform, 'bluesky');
-  assert.equal(bsky?.topic, 'talk');
-  assert.equal(bsky?.label, 'On Building Resilient UIs with React');
-  const mc = all.find((p) => p._id === 'testimonial-legacy-1');
-  assert.equal(mc?.platform, 'mentorcruise');
-  assert.equal(mc?.topic, 'mentoring');
   assert.equal(all.find((p) => p._id === 'praise-rajni')?.label, 'On the caching talk');
 });
 

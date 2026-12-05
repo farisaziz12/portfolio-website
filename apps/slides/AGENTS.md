@@ -4,13 +4,13 @@
 
 Respect the current task's mode. During a planning-only request, inspect files and current primary documentation but do not modify files, install dependencies, generate assets, scaffold code, commit, or deploy. Return a concrete plan and wait for explicit approval. These restrictions do not permanently prohibit implementation after approval.
 
-Before any work, inspect existing repository instructions, files, and package configuration. Preserve unrelated work and existing conventions. The initial handoff contains documentation and visual references, not an implemented framework.
+Before any work, inspect existing repository instructions, files, and package configuration. Preserve unrelated work and existing conventions.
 
 ## Product
 
 Build a thin personal presentation system on Slidev. Talks should be mostly Markdown with a few layout choices and optional components. Reuse Slidev's navigation, presenter workflow, code rendering, and export facilities rather than rebuilding them. Validate extension points against the selected version.
 
-Read `docs/PROJECT_BRIEF.md`, `docs/DESIGN_SPEC.md`, `docs/ACCEPTANCE.md`, and `references/README.md` before proposing architecture or visual changes.
+Read `docs/PROJECT_BRIEF.md`, `docs/DESIGN_SPEC.md`, and `references/README.md` before proposing architecture or visual changes.
 
 ## Brand invariants
 
@@ -47,13 +47,12 @@ Never publish packages, create a remote repository, push, or deploy without appr
 
 ## Continuity and handoff
 
-`DESIGN.md` is the implementation-facing design contract. `PLAN.md` is the live
-milestone tracker and handoff record. Keep both accurate when implementation
-decisions, status, commands, validation results, or known limitations change.
+`DESIGN.md` is the implementation-facing design contract. `PLAN.md` says what
+is built and the known constraints. Keep both accurate when that changes, and
+keep them short: per-deck history belongs in `decks/<talk>/review.md`.
 
-Before continuing implementation, read this file, `DESIGN.md`, `PLAN.md`, and
-the source documents named above. Resume from the next incomplete item in
-`PLAN.md`; do not repeat completed work or begin a later milestone early.
+Before changing the theme or tooling, read this file, `DESIGN.md`, `PLAN.md`,
+and the source documents named above.
 
 The current stop condition is authoritative. At a visual checkpoint, hand the
 rendered artifacts to the user and wait for approval before expanding scope.
