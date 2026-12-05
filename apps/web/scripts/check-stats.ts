@@ -18,7 +18,7 @@
  *      (page copy and <meta> tags).
  * It warns (does not fail) while lib/proof.ts's fallback snapshot is stale.
  */
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile, readdir, stat } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -77,13 +77,14 @@ export async function checkStats({ dist }: { dist?: string } = {}): Promise<Stat
   const { FALLBACK_SPEAKER_STATS } = await import('../src/lib/proof');
   const { divergentClaims, findStatClaims, unfilledTokens, speakingLine, wrongBaseClaims } = v3;
 
-  const stats = await v3.getSpeakingStats();
+  const [stats, person] = await Promise.all([v3.getSpeakingStats(), v3.getProfile()]);
+  const base = v3.basedIn(person.travelBase);
   const errors: string[] = [];
   const warnings: string[] = [];
   const expected = speakingLine(stats);
 
   const locationErrors = (where: string, text: string) => {
-    for (const m of wrongBaseClaims(text)) errors.push(`${where}: "${m}" (Faris is based in Geneva; speaker profile → Based in)`);
+    for (const m of wrongBaseClaims(text, base)) errors.push(`${where}: "${m}" (Faris is based in ${base.city}; speaker profile → Based in)`);
   };
   const scan = (where: string, text: string | undefined) => {
     if (!text) return;
@@ -132,6 +133,8 @@ export async function checkStats({ dist }: { dist?: string } = {}): Promise<Stat
 
   // 5. A finished build.
   if (dist) {
+    // A wrong path would scan nothing and pass. Paths resolve from apps/web (`--dist dist`).
+    if (!(await stat(dist).then((s) => s.isDirectory(), () => false))) errors.push(`--dist ${dist}: no build output there`);
     for await (const file of walk(dist)) {
       const body = await readFile(file, 'utf8');
       scan(relative(dist, file), file.endsWith('.html') ? htmlText(body) : body);

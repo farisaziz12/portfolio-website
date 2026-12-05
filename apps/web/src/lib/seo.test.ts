@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { PERSON_ID, PUBLIC_EMAIL, SITE, breadcrumbs, communityId, communityOrganization, eventSchema, personContactPoints, pageUrl, personGraph, webPageNode } from './seo';
-import { deliverySources } from './talks';
-import type { EventEdition, TalkDelivery } from './sanity/v3';
+import type { EventEdition } from './sanity/v3';
 
 describe('personContactPoints', () => {
   it('points at the invite and contact forms, with a contact type each', () => {
@@ -114,35 +113,22 @@ describe('pageUrl', () => {
 });
 
 describe('eventSchema', () => {
-  it('names every talk given there, by the talk page @id', () => {
+  it('names every talk given there once, linked to the talk page @id', () => {
     const node = eventSchema(event([session({ talk: talkA }), session({ key: 'k2', talk: talkB }), session({ key: 'k3', talk: talkA })]));
-    assert.deepEqual(
-      (node.workPerformed as { '@id': string }[]).map((w) => w['@id']),
-      [`${SITE}/talks/caching/#talk`, `${SITE}/talks/payments/#talk`]
-    );
+    const works = node.workPerformed as { name: string; exampleOfWork: { '@id': string } }[];
+    assert.deepEqual(works.map((w) => w.exampleOfWork['@id']), [`${SITE}/talks/caching/#talk`, `${SITE}/talks/payments/#talk`]);
+    assert.deepEqual(works.map((w) => w.name), ['Caching', 'Payments']);
     assert.deepEqual(node.performer, { '@id': PERSON_ID });
   });
-});
 
-describe('deliverySources', () => {
-  const delivery = (s: Record<string, unknown>, e: Partial<EventEdition> = {}) =>
-    ({ session: session(s), event: { ...event([]), ...e } }) as unknown as TalkDelivery;
-
-  it('lists past sessions with a recording or slides, with the programme that dates them', () => {
-    const rows = deliverySources({
-      deliveries: [
-        delivery({ recordingUrl: 'https://www.youtube.com/watch?v=1', recordingMinutes: 28, scheduleSourceUrl: 'https://jsconf.example/schedule' }),
-        delivery({ slidesUrl: 'https://farisaziz.com/slides/caching/' }),
-        delivery({}),
-        delivery({ slidesUrl: 'https://x.example/s.pdf' }, { isUpcoming: true }),
-      ],
+  it('uses the billed session title, not the catalogue title', () => {
+    const resilient = { _id: 'r', slug: 'building-resilient-uis-with-react', title: 'Building Resilient UIs with React' };
+    const node = eventSchema(event([session({ talk: resilient, title: "Designing for Failure: The Senior React Dev's Production Toolkit" })]));
+    assert.deepEqual(node.workPerformed, {
+      '@type': 'CreativeWork',
+      name: "Designing for Failure: The Senior React Dev's Production Toolkit",
+      url: `${SITE}/talks/building-resilient-uis-with-react/`,
+      exampleOfWork: { '@id': `${SITE}/talks/building-resilient-uis-with-react/#talk` },
     });
-    assert.deepEqual(
-      rows.map((r) => r.links.map((l) => `${l.kind}:${l.label}`)),
-      [
-        ['recording:Recording (YouTube, 28 min)', 'programme:Programme'],
-        ['slides:Slides', 'site:Event site'],
-      ]
-    );
   });
 });

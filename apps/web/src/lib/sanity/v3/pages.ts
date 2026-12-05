@@ -9,7 +9,7 @@ import { DEFAULT_ABOUT } from './defaults';
 import { getAllEvents } from './events';
 import { factSafe, fillFacts, fillFactsDeep } from './facts';
 import { load, memo, IMAGE } from './fetch';
-import { getFactContext } from './site';
+import { getFactContext, getProfile, personIdentity } from './site';
 import type { AvailabilityMonth, CareerEntry, LabelledText, SanityImage, ServiceOffer } from './types';
 
 const nonEmpty = <T>(v: T[] | null | undefined, fallback: T[]): T[] => (v && v.length ? v : fallback);
@@ -124,9 +124,10 @@ export interface AboutPage {
 
 export function getAboutPage(): Promise<AboutPage> {
   return memo('site:about', async () => {
-    const [p, facts] = await Promise.all([
+    const [p, facts, profile] = await Promise.all([
       load<(Partial<AboutPage> & { subtitle?: string; legacyBio?: string }) | null>(aboutPageQuery, null),
       getFactContext(),
+      getProfile(),
     ]);
     const d = DEFAULT_ABOUT;
     // Story, "In short" facts and SEO may quote {talks} / {countries} / {metric:<id>} (facts.ts).
@@ -137,8 +138,8 @@ export function getAboutPage(): Promise<AboutPage> {
       content: fillFactsDeep(p?.content ?? [], facts),
       heroImage: p?.heroImage,
       inShort: fillFactsDeep(nonEmpty(p?.inShort?.filter((i) => i.label && i.body), d.inShort), facts),
-      // A description that types a count or the wrong city falls back to the page's default.
-      seo: p?.seo && fillFactsDeep({ ...p.seo, metaDescription: factSafe(p.seo.metaDescription) }, facts),
+      // A description that types a count, or names another city or job title, falls back to the page's default.
+      seo: p?.seo && fillFactsDeep({ ...p.seo, metaDescription: factSafe(p.seo.metaDescription, personIdentity(profile)) }, facts),
     };
   });
 }

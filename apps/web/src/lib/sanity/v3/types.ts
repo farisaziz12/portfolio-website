@@ -142,7 +142,7 @@ export interface TalkDelivery {
   session: Session;
   /** Title the talk was given under, when it differs from the version being viewed. */
   asTitle?: string;
-  event: Pick<EventEdition, '_id' | 'title' | 'slug' | 'date' | 'location' | 'isUpcoming' | 'seriesName' | 'url'>;
+  event: Pick<EventEdition, '_id' | 'title' | 'slug' | 'date' | 'endDate' | 'timezone' | 'location' | 'isUpcoming' | 'seriesName' | 'url'>;
 }
 
 /** One version of a talk family (a title or abstract that changed over the years). */

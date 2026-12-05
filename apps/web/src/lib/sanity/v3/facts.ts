@@ -94,8 +94,9 @@ const CLAIM_PATTERNS: { kind: StatClaim['kind']; re: RegExp }[] = [
   { kind: 'sessions', re: new RegExp(String.raw`\b${NUM}\s+(?:talks?\s+(?:delivered|given|across|in\s+(?=\d))|speaking\s+engagements\b)`, 'gi') },
   // "Talks delivered: 61": labels with the number after
   { kind: 'sessions', re: new RegExp(String.raw`\btalks (?:delivered|given)\s*:\s*${NUM}`, 'gi') },
-  // "19 countries"
-  { kind: 'countries', re: new RegExp(String.raw`\b${NUM}\s+countries\b`, 'gi') },
+  // "19 countries". Not "from 6 countries": that is where an audience came from. Other audience
+  // phrasings ("attendees across 6 countries") still read as a claim; quote {countries} or reword.
+  { kind: 'countries', re: new RegExp(String.raw`(?<!\bfrom\s+)\b${NUM}\s+countries\b`, 'gi') },
   // "Countries: 19", "Countries spoken in: 19"
   { kind: 'countries', re: new RegExp(String.raw`\bcountries(?: spoken in)?\s*:\s*${NUM}`, 'gi') },
 ];
@@ -118,22 +119,55 @@ export function divergentClaims(text: string, stats: Pick<SpeakingStats, 'sessio
   return findStatClaims(text).filter((c) => c.value !== (c.kind === 'sessions' ? stats.sessionsDelivered : stats.countries));
 }
 
-/** Faris is based in Geneva. "ZurichJS" and Zurich venues are fine; "based in Zurich" is not. */
-const WRONG_BASE = /\b(?:based (?:in|out of)|lives in|living in)\s+Z[uü]rich\b|\bZ[uü]rich-based\b/gi;
+/** Who the person is, as the Person JSON-LD states it: the speaker profile, else the defaults. */
+export interface PersonIdentity {
+  name: string;
+  jobTitle: string;
+  home: { city: string; country?: string };
+}
 
-/** Phrases that put Faris in the wrong home city. */
-export function wrongBaseClaims(text: string): string[] {
-  return [...text.matchAll(WRONG_BASE)].map((m) => m[0]);
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** "based in Zurich", "lives in New York": a home-place phrase and the capitalised place after it. */
+const HOME_PHRASE = /\b(?:[Bb]ased (?:in|out of)|[Ll]ives in|[Ll]iving in)\s+(\p{Lu}[\p{L}'-]*(?:\s+\p{Lu}[\p{L}'-]*){0,2})/gu;
+
+/**
+ * Phrases that put the person in another home city. The place must be the profile's city or
+ * country ("based in Geneva", "based in Switzerland"). "ZurichJS", a Zurich-based meetup or
+ * an event in Zurich say nothing about where the person lives.
+ */
+export function wrongBaseClaims(text: string, home: PersonIdentity['home']): string[] {
+  const ok = [home.city, home.country].filter((x): x is string => Boolean(x)).map(fold);
+  return [...text.matchAll(HOME_PHRASE)].filter((m) => !ok.some((place) => fold(m[1]).startsWith(place))).map((m) => m[0]);
+}
+
+/** "Staff Software Engineer", "Senior Frontend Engineer": a level, up to two words, then Engineer. */
+const ROLE_TITLE = /\b(?:Staff|Senior|Principal|Lead|Junior)\s+(?:[\w-]+\s+){0,2}?Engineer\b/gi;
+
+/** Role titles that differ from the person's job title, so no page states two. */
+export function wrongTitleClaims(text: string, jobTitle: string): string[] {
+  return [...text.matchAll(ROLE_TITLE)].map((m) => m[0]).filter((t) => fold(t) !== fold(jobTitle));
 }
 
 /**
  * CMS SEO copy, unless it states a fact by hand: a typed headline count (it
- * drifts from the event records) or the wrong home city. Then undefined, so
- * the next source or the reviewed default ships until check:stats is green.
+ * drifts from the event records), another home city, or another job title.
+ * Then undefined, so the next source or the derived default ships until the
+ * CMS copy is fixed.
  */
-export function factSafe(text: string | undefined): string | undefined {
-  if (!text?.trim() || findStatClaims(text).length || wrongBaseClaims(text).length) return undefined;
+export function factSafe(text: string | undefined, person: PersonIdentity): string | undefined {
+  if (!text?.trim()) return undefined;
+  if (findStatClaims(text).length || wrongBaseClaims(text, person.home).length || wrongTitleClaims(text, person.jobTitle).length) return undefined;
   return text;
+}
+
+/**
+ * The site description when the CMS has none that passes `factSafe`: built
+ * from the same person facts and stats as the Person JSON-LD, so the meta
+ * description and the structured data can't disagree on title or city.
+ */
+export function personDescription(person: PersonIdentity, stats: FactStats): string {
+  return `${person.name}, ${person.jobTitle} in ${person.home.city} and ZurichJS co-founder. ${speakingLine(stats)} as of ${asOfLabel(stats)}. Talks and workshops on production engineering, payments at scale and technical leadership.`;
 }
 
 /** Placeholders that survived filling (typo, unknown metric id, unfilled field). */

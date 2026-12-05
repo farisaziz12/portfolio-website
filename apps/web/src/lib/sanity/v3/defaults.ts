@@ -7,12 +7,11 @@ import type { Community, LabelledText, Profile, SpeakingFormat, TopicPillar, Hom
 
 export const DEFAULT_NOW_LINE = 'Software engineer · speaker · ZurichJS co-founder';
 
-export const DEFAULT_SITE: SiteSettings = {
+/** The description is derived from the profile and stats (`personDescription`), so it has no default here. */
+export const DEFAULT_SITE: Omit<SiteSettings, 'metaDescription'> = {
   siteTitle: 'Faris Aziz',
   siteUrl: 'https://farisaziz.com',
   nowLine: DEFAULT_NOW_LINE,
-  metaDescription:
-    'Faris Aziz: software engineer, conference speaker and ZurichJS co-founder in Geneva. Talks and workshops on production engineering, payments at scale and technical leadership.',
   keywords: [],
   twitterHandle: 'farisaziz12',
   discoveryCallUrl: 'https://cal.com/faris-aziz-zurichjs/discovery-call',

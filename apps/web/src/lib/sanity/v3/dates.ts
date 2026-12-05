@@ -77,6 +77,25 @@ export function fullDate(date?: string): string {
   return `${ordinal(d)} ${MONTHS_SHORT[m]} ${y}`;
 }
 
+/** "5th–6th Nov 2026", "30th Oct – 2nd Nov 2026": an edition's days. One day reads as `fullDate`. */
+export function dateSpan(date: string, endDate?: string): string {
+  if (!endDate || endDate.slice(0, 10) === date.slice(0, 10)) return fullDate(date);
+  const a = ymd(date);
+  const b = ymd(endDate);
+  if (a.y !== b.y) return `${fullDate(date)} – ${fullDate(endDate)}`;
+  if (a.m !== b.m) return `${dayMonth(date)} – ${fullDate(endDate)}`;
+  return `${ordinal(a.d)}–${fullDate(endDate)}`;
+}
+
+/** "2026-11-06": the calendar day of an instant in the event's timezone. */
+export function localDate(iso: string, timeZone = DEFAULT_TZ): string {
+  try {
+    return new Date(iso).toLocaleDateString('en-CA', { timeZone });
+  } catch {
+    return iso.slice(0, 10);
+  }
+}
+
 export function yearOf(date?: string): number {
   return date ? ymd(date).y : 0;
 }

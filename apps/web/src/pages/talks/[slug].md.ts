@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { fullDate, getCatalogueTalks, getProfile, getTalks, getWriting, type TalkWithHistory } from '../../lib/sanity/v3';
 import { mdResponse } from '../../lib/markdown';
 import { SITE } from '../../lib/seo';
-import { deliverySources, eventShortName, inviteHref, talkStatus, lengthLabel, pillarTitle } from '../../lib/talks';
+import { talkSources, eventShortName, inviteHref, talkStatus, lengthLabel, pillarTitle } from '../../lib/talks';
 
 export async function getStaticPaths() {
   const talks = await getTalks();
@@ -24,14 +24,11 @@ export const GET: APIRoute = async ({ props }) => {
     return `- ${fullDate(d.event.date)}: [${eventShortName(d.event)}](${SITE}/events/${d.event.slug}.md)${place ? `, ${place}` : ''}${d.asTitle ? `, as "${d.asTitle}"` : ''}${d.event.isUpcoming ? ' (upcoming)' : ''}`;
   });
 
-  // Same list as the page's "Recordings and slides"; a talk-level fallback when no session has one.
-  const sources = deliverySources(talk).map(
-    ({ delivery: d, links }) => `- ${fullDate(d.event.date)}, ${eventShortName(d.event)}${d.asTitle ? ` (as "${d.asTitle}")` : ''}: ${links.map((l) => `${l.label} ${l.href}`).join(' · ')}`
-  );
-  if (!sources.length) {
-    if (talk.recording) sources.push(`- Recording: ${talk.recording.url}`);
-    if (talk.slidesUrl) sources.push(`- Slides: ${talk.slidesUrl}`);
-  }
+  // Same list as the page's "Recordings and slides".
+  const sources = talkSources(talk).map(({ delivery: d, when, links }) => {
+    const where = d ? `, ${eventShortName(d.event)}${d.asTitle ? ` (as "${d.asTitle}")` : ''}` : '';
+    return `- ${when?.label ?? 'Undated'}${where}: ${links.map((l) => `${l.label} ${l.href}`).join(' · ')}`;
+  });
 
   const facts = [
     talk.pillar ? `Topic: ${pillarTitle(talk.pillar)}` : null,

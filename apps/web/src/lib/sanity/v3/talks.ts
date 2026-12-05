@@ -48,7 +48,7 @@ function deliveriesFor(events: EventEdition[], match: (s: EventEdition['sessions
       if (s.status === 'cancelled' || !match(s)) continue;
       out.push({
         session: s,
-        event: { _id: e._id, title: e.title, slug: e.slug, date: e.date, location: e.location, isUpcoming: e.isUpcoming, seriesName: e.seriesName, url: e.url },
+        event: { _id: e._id, title: e.title, slug: e.slug, date: e.date, endDate: e.endDate, timezone: e.timezone, location: e.location, isUpcoming: e.isUpcoming, seriesName: e.seriesName, url: e.url },
       });
     }
   }

@@ -122,9 +122,20 @@ export function breadcrumbs(items: { name: string; path: string }[]): Record<str
 }
 
 export function eventSchema(e: EventEdition): Record<string, unknown> {
-  // Every talk given there (not only the first), as the same node the talk page describes.
-  const talks = [...new Map(e.sessions.filter((s) => s.talk && s.status !== 'cancelled').map((s) => [s.talk!._id, s.talk!])).values()];
-  const works = talks.map((t) => ({ '@type': 'CreativeWork', '@id': `${pageUrl(`/talks/${t.slug}`)}#talk`, name: t.title, url: pageUrl(`/talks/${t.slug}`) }));
+  // Every talk given there, under the title it was billed as. `exampleOfWork` (inverse of
+  // `workExample`) points at the catalogue talk node, so the billed title and the talk it is
+  // a delivery of stay one graph without renaming the talk.
+  const given = e.sessions.filter((s) => s.talk && s.status !== 'cancelled');
+  const works = [
+    ...new Map(
+      given.map((s) => {
+        const t = s.talk!;
+        const name = s.title?.trim() || t.title;
+        const work = { '@type': 'CreativeWork', name, url: pageUrl(`/talks/${t.slug}`), exampleOfWork: { '@id': `${pageUrl(`/talks/${t.slug}`)}#talk` } };
+        return [`${t._id}\n${name}`, work] as const;
+      })
+    ).values(),
+  ];
   return {
     '@type': 'Event',
     '@id': `${pageUrl(`/events/${e.slug}`)}#event`,
