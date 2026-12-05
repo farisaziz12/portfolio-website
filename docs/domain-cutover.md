@@ -125,7 +125,10 @@ Wait at least 48 hours after step 5, so old DNS answers have expired.
    `faziz-dev.com` and `www.faziz-dev.com`. The domain is registered at
    GoDaddy, so this removes nothing outside Vercel.
 2. Check step 5 again.
-3. Delete the Vercel project, or pause it first if you want a fallback for a
+3. Vercel → the project → Settings → Git → Disconnect. It still builds every
+   push and posts a failing "Vercel" check on PRs. A failed build never
+   replaces the live deployment, so this is noise until now.
+4. Delete the Vercel project, or pause it first if you want a fallback for a
    week.
 
 Do not delete the faziz-dev.com Search Console property or its verification
