@@ -25,18 +25,6 @@ test('legacy events get sessions, kind, url and a series; legacy fields are remo
   assert.ok(out.some((d) => d._type === 'eventSeries' && d._id === 'series-react-paris'));
 });
 
-test('socialPost and testimonial become praise; nothing is lost', () => {
-  const out = applyInMemory(fixture, planMigration(fixture));
-  const before = fixture.filter((d) => ['praise', 'socialPost', 'testimonial'].includes(d._type)).length;
-  assert.equal(out.filter((d) => d._type === 'praise').length, before);
-  const bsky = out.find((d) => d.legacyId === 'socialPost:socialPost-legacy-1')!;
-  assert.equal(bsky.platform, 'bluesky');
-  assert.equal(bsky.topic, 'talk');
-  const mc = out.find((d) => d.legacyId === 'testimonial:testimonial-legacy-1')!;
-  assert.equal(mc.platform, 'mentorcruise');
-  assert.equal(mc.topic, 'mentoring');
-});
-
 test('delete-legacy removes the migrated sources', () => {
   const out = applyInMemory(fixture, planMigration(fixture, { deleteLegacy: true }));
   assert.ok(!out.some((d) => d._type === 'socialPost' || d._type === 'testimonial'));

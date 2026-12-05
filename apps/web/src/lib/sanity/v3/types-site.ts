@@ -47,7 +47,6 @@ export interface Praise {
   event?: { _id: string; title: string; slug: string };
   featured: boolean;
   order?: number;
-  legacy?: boolean;
 }
 
 export interface Metric {

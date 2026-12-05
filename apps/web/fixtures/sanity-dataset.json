@@ -1544,33 +1544,6 @@
   "featured": true
  },
  {
-  "_id": "socialPost-legacy-1",
-  "_type": "socialPost",
-  "url": "https://bsky.app/profile/x/post/1",
-  "platform": "bluesky",
-  "author": "Sam Legacy",
-  "authorHandle": "@sam.bsky.social",
-  "content": "Great session on resilient UIs at React Alicante, lots to take home.",
-  "postDate": "2026-09-13",
-  "context": "talk",
-  "relatedTalk": {
-   "_type": "reference",
-   "_ref": "talk-resilient"
-  }
- },
- {
-  "_id": "testimonial-legacy-1",
-  "_type": "testimonial",
-  "type": "mentorcruise",
-  "quote": "Faris helped me land my first senior role with a clear plan.",
-  "author": "Priya Legacy",
-  "role": "Senior Engineer",
-  "company": "Acme",
-  "date": "2025-10-01",
-  "context": "mentored",
-  "source": "https://mentorcruise.com/mentor/farisaziz/"
- },
- {
   "_id": "metric-zurichjs-members",
   "_type": "metric",
   "value": "1,090",

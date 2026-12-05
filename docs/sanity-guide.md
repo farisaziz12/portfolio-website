@@ -80,7 +80,7 @@ by both the Studio option lists and the site.
 | `/blog`, `/blog/[slug]` | `blogPost` + `externalPost` (one timeline by format + topic), corrections |
 | `/about` | `page` (identifier about), `speakerProfile.links` |
 | `/impact` | derived stats, `metric` (engineering, community), `company` (career), `community.recognition` |
-| `/appreciation` | `praise` (platform-styled cards; legacy socialPost/testimonial until migrated) |
+| `/appreciation` | `praise` (platform-styled cards) |
 | `/services`, `/mentorship` | `serviceOffer` (by type), mentorship praise |
 | `/gallery`, `/projects` | `media` (photos by event), `project` |
 

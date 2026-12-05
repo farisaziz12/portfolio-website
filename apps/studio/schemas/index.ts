@@ -31,26 +31,18 @@ import siteSettings from './siteSettings';
 import page from './page';
 
 // ─── Legacy V2 (read-only fallbacks until migrated, see docs/sanity-mcp-prompts.md)
-import socialPost from './legacy/socialPost';
 import testimonial from './legacy/testimonial';
 import impactMetric from './legacy/impactMetric';
 import impactMetricV2 from './legacy/impactMetricV2';
 import impactCategory from './legacy/impactCategory';
-import impactPage from './legacy/impactPage';
-import servicePage from './legacy/servicePage';
-import siteNavigation from './legacy/siteNavigation';
 
 export const SINGLETON_TYPES = ['homePage', 'speakerProfile', 'availability', 'siteSettings'] as const;
 
 export const LEGACY_TYPES = [
-  'socialPost',
   'testimonial',
   'impactMetric',
   'impactMetricV2',
   'impactCategory',
-  'impactPage',
-  'servicePage',
-  'siteNavigation',
 ] as const;
 
 /** Types whose prose gets the voice warning (praise quotes stay verbatim). */
@@ -80,12 +72,8 @@ export const schemaTypes = [
   withVoiceCheck(siteSettings),
   withVoiceCheck(page),
 
-  socialPost,
   testimonial,
   impactMetric,
   impactMetricV2,
   impactCategory,
-  impactPage,
-  servicePage,
-  siteNavigation,
 ];
