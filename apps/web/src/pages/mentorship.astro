@@ -12,7 +12,7 @@ import ProgramCard from '../components/services/ProgramCard.astro';
 import MentorshipApply from '../components/services/MentorshipApply.astro';
 import { getServiceOffers, getPraiseFor, getMetricsByDomain, getProfile } from '../lib/sanity/v3';
 import { MENTORSHIP_COPY as C, MENTORCRUISE_URL, cfpMetric, mentorshipFocus, mentorshipPrograms, mentorshipDetails, offerPrice } from '../lib/services';
-import { breadcrumbs, SITE } from '../lib/seo';
+import { breadcrumbs, pageUrl, PERSON_ID } from '../lib/seo';
 
 const [offers, praise, communityMetrics, profile] = await Promise.all([
   getServiceOffers(),
@@ -30,14 +30,14 @@ const fallbackHref = programs.find((o) => o.bookingUrl?.includes('mentorcruise')
 const schema = [
   {
     '@type': 'Service',
-    '@id': `${SITE}/mentorship#service`,
+    '@id': `${pageUrl('/mentorship')}#service`,
     name: '1:1 engineering mentorship',
     serviceType: 'Career, craft and speaking mentorship',
     description: C.lede,
     audience: { '@type': 'Audience', audienceType: 'Individual engineers' },
-    provider: { '@id': `${SITE}/#person` },
+    provider: { '@id': PERSON_ID },
     areaServed: 'Worldwide',
-    url: `${SITE}/mentorship`,
+    url: pageUrl('/mentorship'),
     ...(programs.length
       ? {
           hasOfferCatalog: {

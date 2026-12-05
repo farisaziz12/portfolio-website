@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { fullDate, getCatalogueTalks, getProfile, getTalks, getWriting, type TalkWithHistory } from '../../lib/sanity/v3';
 import { mdResponse } from '../../lib/markdown';
 import { SITE } from '../../lib/seo';
-import { eventShortName, inviteHref, talkStatus, lengthLabel, pillarTitle } from '../../lib/talks';
+import { deliverySources, eventShortName, inviteHref, talkStatus, lengthLabel, pillarTitle } from '../../lib/talks';
 
 export async function getStaticPaths() {
   const talks = await getTalks();
@@ -20,15 +20,18 @@ export const GET: APIRoute = async ({ props }) => {
   const podcasts = writing.filter((w) => w.format === 'podcast' && w.relatedTalk?._id === talk._id);
 
   const deliveries = talk.deliveries.map((d) => {
-    const s = d.session;
     const place = d.event.location.isOnline ? 'Online' : [d.event.location.city, d.event.location.country].filter(Boolean).join(', ');
-    const extra = [
-      d.event.isUpcoming ? 'upcoming' : null,
-      s.recordingUrl ? `recording: ${s.recordingUrl}` : null,
-      s.slidesUrl ? `slides: ${s.slidesUrl}` : null,
-    ].filter(Boolean);
-    return `- ${fullDate(d.event.date)}: [${eventShortName(d.event)}](${SITE}/events/${d.event.slug}.md)${place ? `, ${place}` : ''}${d.asTitle ? `, as "${d.asTitle}"` : ''}${extra.length ? ` (${extra.join('; ')})` : ''}`;
+    return `- ${fullDate(d.event.date)}: [${eventShortName(d.event)}](${SITE}/events/${d.event.slug}.md)${place ? `, ${place}` : ''}${d.asTitle ? `, as "${d.asTitle}"` : ''}${d.event.isUpcoming ? ' (upcoming)' : ''}`;
   });
+
+  // Same list as the page's "Recordings and slides"; a talk-level fallback when no session has one.
+  const sources = deliverySources(talk).map(
+    ({ delivery: d, links }) => `- ${fullDate(d.event.date)}, ${eventShortName(d.event)}${d.asTitle ? ` (as "${d.asTitle}")` : ''}: ${links.map((l) => `${l.label} ${l.href}`).join(' · ')}`
+  );
+  if (!sources.length) {
+    if (talk.recording) sources.push(`- Recording: ${talk.recording.url}`);
+    if (talk.slidesUrl) sources.push(`- Slides: ${talk.slidesUrl}`);
+  }
 
   const facts = [
     talk.pillar ? `Topic: ${pillarTitle(talk.pillar)}` : null,
@@ -48,14 +51,7 @@ export const GET: APIRoute = async ({ props }) => {
     talk.abstract || talk.summary ? `## The premise\n\n${talk.abstract || talk.summary}\n` : '',
     talk.audience ? `## Who it's for\n\n${talk.audience}\n` : '',
     talk.takeaways.length ? `## You leave with\n\n${talk.takeaways.map((k) => `- ${k}`).join('\n')}\n` : '',
-    talk.recording || talk.slidesUrl
-      ? `## Recording and slides\n\n${[
-          talk.recording ? `- Recording${talk.recording.event ? ` (${eventShortName(talk.recording.event)}, ${fullDate(talk.recording.event.date)})` : ''}: ${talk.recording.url}` : null,
-          talk.slidesUrl ? `- Slides: ${talk.slidesUrl}` : null,
-        ]
-          .filter(Boolean)
-          .join('\n')}\n`
-      : '',
+    sources.length ? `## Recordings and slides\n\n${sources.join('\n')}\n` : '',
     versions.length > 1
       ? `## How this talk evolved\n\n${versions
           .map((v) => `- ${v.years || v.version || 'New'}: [${v.title}](${SITE}/talks/${v.slug}.md)${v.isCurrent && v.isBookable ? ' (current)' : ''}${v.versionNotes ? `. ${v.versionNotes}` : ''}`)

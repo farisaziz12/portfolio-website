@@ -90,7 +90,6 @@ const {
       pathname={pathname}
       publishedTime={publishedTime}
       siteName={settings.siteTitle}
-      siteUrl={settings.siteUrl}
       twitterHandle={settings.twitterHandle}
       personName={profile.name}
       jobTitle={profile.jobTitle}
@@ -102,14 +101,14 @@ const {
       noindex={noindex}
       extraSchema={extraSchema}
       markdownAlternate={markdownAlternate}
-      socialLinks={{
-        linkedin: profile.links.linkedin || settings.links.linkedin,
-        bluesky: profile.links.bluesky || settings.links.bluesky,
-        github: profile.links.github || settings.links.github,
-        youtube: profile.links.youtube || settings.links.youtube,
-        mentorcruise: profile.links.mentorcruise,
-        twitterUrl: profile.links.twitter || (settings.twitterHandle ? `https://x.com/${settings.twitterHandle}` : undefined),
-      }}
+      profiles={[
+        profile.links.bluesky || settings.links.bluesky,
+        profile.links.linkedin || settings.links.linkedin,
+        profile.links.github || settings.links.github,
+        profile.links.twitter || (settings.twitterHandle ? `https://x.com/${settings.twitterHandle}` : undefined),
+        profile.links.youtube || settings.links.youtube,
+        profile.links.mentorcruise,
+      ]}
     />
 
     <ClientRouter />

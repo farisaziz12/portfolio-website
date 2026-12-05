@@ -89,8 +89,9 @@ const CLAIM_PATTERNS: { kind: StatClaim['kind']; re: RegExp }[] = [
   { kind: 'sessions', re: new RegExp(String.raw`\bsessions\s*:\s*${NUM}`, 'gi') },
   // Older "talks" wording still in CMS copy. Headline phrasings only, so "5 talks you can
   // book" (catalogue size) is not a claim: "61 talks delivered", "92 talks given",
-  // "80+ talks across", "61 talks in 19 countries", "92+ speaking engagements"
-  { kind: 'sessions', re: new RegExp(String.raw`\b${NUM}\s+(?:talks?\s+(?:delivered|given|across|in\s+(?=\d))|(?:speaking\s+)?engagements\b)`, 'gi') },
+  // "80+ talks across", "61 talks in 19 countries", "92+ speaking engagements". Bare "6,000
+  // engagements" is a social-media count in an article, not a speaking claim.
+  { kind: 'sessions', re: new RegExp(String.raw`\b${NUM}\s+(?:talks?\s+(?:delivered|given|across|in\s+(?=\d))|speaking\s+engagements\b)`, 'gi') },
   // "Talks delivered: 61": labels with the number after
   { kind: 'sessions', re: new RegExp(String.raw`\btalks (?:delivered|given)\s*:\s*${NUM}`, 'gi') },
   // "19 countries"
@@ -115,6 +116,24 @@ export function findStatClaims(text: string): StatClaim[] {
 /** Claims that disagree with the computed stats. */
 export function divergentClaims(text: string, stats: Pick<SpeakingStats, 'sessionsDelivered' | 'countries'>): StatClaim[] {
   return findStatClaims(text).filter((c) => c.value !== (c.kind === 'sessions' ? stats.sessionsDelivered : stats.countries));
+}
+
+/** Faris is based in Geneva. "ZurichJS" and Zurich venues are fine; "based in Zurich" is not. */
+const WRONG_BASE = /\b(?:based (?:in|out of)|lives in|living in)\s+Z[uü]rich\b|\bZ[uü]rich-based\b/gi;
+
+/** Phrases that put Faris in the wrong home city. */
+export function wrongBaseClaims(text: string): string[] {
+  return [...text.matchAll(WRONG_BASE)].map((m) => m[0]);
+}
+
+/**
+ * CMS SEO copy, unless it states a fact by hand: a typed headline count (it
+ * drifts from the event records) or the wrong home city. Then undefined, so
+ * the next source or the reviewed default ships until check:stats is green.
+ */
+export function factSafe(text: string | undefined): string | undefined {
+  if (!text?.trim() || findStatClaims(text).length || wrongBaseClaims(text).length) return undefined;
+  return text;
 }
 
 /** Placeholders that survived filling (typo, unknown metric id, unfilled field). */

@@ -7,7 +7,7 @@ import groq from 'groq';
 import { formatLegacyMetric, LEGACY_METRIC_AREA, type MetricDomain } from 'shared';
 import { monthYear } from './dates';
 import { DEFAULT_COMMUNITY, DEFAULT_HOME, DEFAULT_PROFILE, DEFAULT_SITE } from './defaults';
-import { fillFacts, fillFactsDeep, type FactContext } from './facts';
+import { factSafe, fillFacts, fillFactsDeep, type FactContext } from './facts';
 import { load, memo, IMAGE, TALK_REF } from './fetch';
 import { getSpeakingStats } from './stats';
 import type {
@@ -67,8 +67,9 @@ export function getSiteSettings(): Promise<SiteSettings> {
       siteTitle: str(s?.siteTitle, d.siteTitle),
       siteUrl: str(s?.siteUrl, d.siteUrl).replace(/\/$/, ''),
       nowLine: fillFacts(str(s?.nowLine, d.nowLine), facts),
-      // Meta / OG / Twitter description. Quote counts as {talks} / {countries}, never as typed numbers.
-      metaDescription: fillFacts(str(s?.metaDescription ?? s?.defaultMetaDescription, d.metaDescription), facts),
+      // Meta / OG / Twitter description. Quote counts as {sessions} / {countries}; copy that types
+      // them (or the wrong city) is skipped for the next source until check:stats is green.
+      metaDescription: fillFacts(factSafe(s?.metaDescription) ?? factSafe(s?.defaultMetaDescription) ?? d.metaDescription, facts),
       keywords: s?.keywords ?? [],
       ogImage: s?.ogImage,
       twitterHandle: str(s?.twitterHandle, d.twitterHandle),

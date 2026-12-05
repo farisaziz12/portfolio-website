@@ -84,7 +84,7 @@ export const DEFAULT_PROFILE: Profile = {
   name: 'Faris Aziz',
   pronunciation: 'FAH-riss ah-ZEEZ',
   tagline: DEFAULT_NOW_LINE,
-  jobTitle: 'Staff Software Engineer',
+  jobTitle: 'Staff Frontend Engineer',
   travelBase: 'Geneva, Switzerland',
   replyTime: 'two working days',
   links: {

@@ -3,6 +3,7 @@ import { mdResponse } from '../lib/markdown';
 import { SITE } from '../lib/seo';
 import { roleLabel } from '../lib/events-view';
 import {
+  basedIn,
   getHomePage,
   plainHeadline,
   getHomeFeatured,
@@ -54,7 +55,7 @@ export const GET: APIRoute = async () => {
     ``,
     `> ${plainHeadline(home.headline)} ${home.intro}`,
     ``,
-    `Based in ${profile.travelBase}. ${settings.metaDescription ?? ''}`.trim(),
+    settings.metaDescription.includes(basedIn(profile.travelBase).city) ? settings.metaDescription : `Based in ${profile.travelBase}. ${settings.metaDescription}`,
     ``,
     `## Speaking record (derived, as of ${fullDate(stats.asOf)})`,
     ``,

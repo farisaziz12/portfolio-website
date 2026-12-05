@@ -4,7 +4,7 @@
  * same everywhere. Everything is derived from the v3 loaders' shapes.
  */
 import { TOPICS, titleFor } from 'shared';
-import { fullDate, yearOf, type Praise, type TalkDelivery, type TalkWithHistory } from './sanity/v3';
+import { fullDate, recordingHost, yearOf, type Praise, type TalkDelivery, type TalkWithHistory } from './sanity/v3';
 
 type DeliveryEvent = TalkDelivery['event'];
 
@@ -76,6 +76,43 @@ export function deliveryCity(d: TalkDelivery): string {
   const l = d.event.location;
   if (l.isOnline) return 'Online';
   return l.city || l.country || '';
+}
+
+export interface SourceLink {
+  kind: 'recording' | 'slides' | 'code' | 'programme' | 'site';
+  label: string;
+  href: string;
+}
+
+export interface DeliverySource {
+  delivery: TalkDelivery;
+  links: SourceLink[];
+}
+
+/** "Recording (YouTube, 28 min)" · "Slides (PDF)" · "Programme" · "Event site". */
+function sessionLinks(d: TalkDelivery): SourceLink[] {
+  const s = d.session;
+  const out: SourceLink[] = [];
+  if (s.recordingUrl) {
+    const detail = [recordingHost(s.recordingUrl), s.recordingMinutes ? `${s.recordingMinutes} min` : ''].filter(Boolean).join(', ');
+    out.push({ kind: 'recording', label: detail ? `Recording (${detail})` : 'Recording', href: s.recordingUrl });
+  }
+  if (s.slidesUrl) out.push({ kind: 'slides', label: /\.pdf($|\?)/i.test(s.slidesUrl) ? 'Slides (PDF)' : 'Slides', href: s.slidesUrl });
+  if (s.repoUrl) out.push({ kind: 'code', label: 'Code', href: s.repoUrl });
+  if (s.scheduleSourceUrl) out.push({ kind: 'programme', label: 'Programme', href: s.scheduleSourceUrl });
+  else if (d.event.url) out.push({ kind: 'site', label: 'Event site', href: d.event.url });
+  return out;
+}
+
+/**
+ * Every past session of the talk that left a recording or slides, newest first,
+ * with direct links and the programme (or event site) that dates it. The talk
+ * page and its .md mirror both list exactly these.
+ */
+export function deliverySources(t: Pick<TalkWithHistory, 'deliveries'>): DeliverySource[] {
+  return t.deliveries
+    .filter((d) => !d.event.isUpcoming && (d.session.recordingUrl || d.session.slidesUrl))
+    .map((d) => ({ delivery: d, links: sessionLinks(d) }));
 }
 
 export interface DeliveryYear {

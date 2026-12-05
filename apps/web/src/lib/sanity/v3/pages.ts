@@ -7,7 +7,7 @@ import type { AvailabilityStatus, ServiceType } from 'shared';
 import { yearOf } from './dates';
 import { DEFAULT_ABOUT } from './defaults';
 import { getAllEvents } from './events';
-import { fillFacts, fillFactsDeep } from './facts';
+import { factSafe, fillFacts, fillFactsDeep } from './facts';
 import { load, memo, IMAGE } from './fetch';
 import { getFactContext } from './site';
 import type { AvailabilityMonth, CareerEntry, LabelledText, SanityImage, ServiceOffer } from './types';
@@ -137,7 +137,8 @@ export function getAboutPage(): Promise<AboutPage> {
       content: fillFactsDeep(p?.content ?? [], facts),
       heroImage: p?.heroImage,
       inShort: fillFactsDeep(nonEmpty(p?.inShort?.filter((i) => i.label && i.body), d.inShort), facts),
-      seo: p?.seo && fillFactsDeep(p.seo, facts),
+      // A description that types a count or the wrong city falls back to the page's default.
+      seo: p?.seo && fillFactsDeep({ ...p.seo, metaDescription: factSafe(p.seo.metaDescription) }, facts),
     };
   });
 }

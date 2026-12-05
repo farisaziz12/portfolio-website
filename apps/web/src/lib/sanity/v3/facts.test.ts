@@ -79,3 +79,17 @@ test('check:stats: llms.txt, the .md mirrors and CMS copy agree on the fixture d
   const b = report.stats.breakdown;
   assert.equal(report.stats.sessionsDelivered, b.conferenceTalks + b.workshops + b.panels + b.guestSpots);
 });
+
+test('facts: a social-media "engagements" count is not a speaking claim', () => {
+  assert.deepEqual(facts.findStatClaims('~**6,000 engagements** on my posts'), []);
+  assert.equal(facts.findStatClaims('92+ speaking engagements')[0]?.value, 92);
+});
+
+test('facts: SEO copy that types a count or the wrong city is not used', () => {
+  assert.equal(facts.factSafe('Staff engineer. 80+ talks across 21 countries.'), undefined);
+  assert.equal(facts.factSafe('Conference speaker based in Zurich, Switzerland.'), undefined);
+  assert.equal(facts.factSafe('   '), undefined);
+  assert.equal(facts.factSafe('{sessions} sessions in {countries} countries.'), '{sessions} sessions in {countries} countries.');
+  assert.equal(facts.factSafe('Co-founder of ZurichJS, based in Geneva.'), 'Co-founder of ZurichJS, based in Geneva.');
+  assert.deepEqual(facts.wrongBaseClaims('ZurichJS Founder based in Zurich. A Zurich-based meetup.'), ['based in Zurich', 'Zurich-based']);
+});

@@ -75,18 +75,15 @@ export async function checkStats({ dist }: { dist?: string } = {}): Promise<Stat
   const v3 = await import('../src/lib/sanity/v3/index');
   const { sanityFetch } = await import('../src/lib/sanity/client');
   const { FALLBACK_SPEAKER_STATS } = await import('../src/lib/proof');
-  const { divergentClaims, findStatClaims, unfilledTokens, speakingLine } = v3;
+  const { divergentClaims, findStatClaims, unfilledTokens, speakingLine, wrongBaseClaims } = v3;
 
   const stats = await v3.getSpeakingStats();
   const errors: string[] = [];
   const warnings: string[] = [];
   const expected = speakingLine(stats);
 
-  // Faris is based in Geneva. ZurichJS and Zurich event venues are fine.
   const locationErrors = (where: string, text: string) => {
-    for (const m of text.matchAll(/\b(?:based (?:in|out of)|lives in|living in)\s+Z[uü]rich\b|\bZ[uü]rich-based\b/gi)) {
-      errors.push(`${where}: "${m[0]}" (Faris is based in Geneva; speaker profile → Based in)`);
-    }
+    for (const m of wrongBaseClaims(text)) errors.push(`${where}: "${m}" (Faris is based in Geneva; speaker profile → Based in)`);
   };
   const scan = (where: string, text: string | undefined) => {
     if (!text) return;
