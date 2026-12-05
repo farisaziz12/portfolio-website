@@ -40,17 +40,27 @@ The rules match exact hostnames only. Deploy Previews
 Merge the PR to `main`. Netlify deploys production. Then run:
 
 ```sh
-node apps/web/scripts/check-live-routes.mjs
+node apps/web/scripts/check-live-routes.mjs --before-cutover
 ```
 
-Expected at this point:
+It should exit 0. That means:
 
 - farisaziz.com checks pass, including `/consulting` → `/services/` in one hop.
-- `faris-aziz.netlify.app/about/` → `https://farisaziz.com/about/` in one hop.
+- `faris-aziz.netlify.app` answers a 301 to farisaziz.com on its first
+  response for `/` (the server-rendered home page), `/about/`, an unknown
+  path (the server-rendered short-path route) and a Markdown request. This
+  is the same rule type the old hosts use, so it proves Netlify applies the
+  host rules before the server function and the edge function.
 - `main--faris-aziz.netlify.app` still answers 200.
-- faziz-dev.com rows still show `[Vercel]` and 2–3 hops. That is fine for now.
+
+Stop here if it fails. Nothing outside Netlify has changed yet, so reverting
+the PR is the whole rollback.
 
 ## 2. Attach the old hosts to the Netlify project
+
+Treat this step as the start of the cutover. On a Netlify DNS zone, adding an
+alias can create `NETLIFY` records by itself, and visitors move as soon as it
+does, possibly before a certificate exists. Do steps 2 to 5 in one sitting.
 
 Netlify → Projects → faris-aziz → Domain management → Add a domain alias:
 
@@ -78,7 +88,8 @@ URL on farisaziz.com. Stop here if any row fails.
 
 ## 4. Switch DNS (Netlify → Domains → faziz-dev.com → DNS records)
 
-Change exactly two records:
+Netlify may already have done this in step 2. Either way, the end state is
+exactly two changed records:
 
 | Name | Delete | Add |
 |---|---|---|
@@ -97,7 +108,15 @@ Change exactly two records:
 
 Then go to Netlify → faris-aziz → Domain management → HTTPS → Verify DNS
 configuration → Provision certificate. Wait until the certificate covers
-both old hosts.
+both old hosts. Check it without `-k`:
+
+```sh
+curl -sSI https://faziz-dev.com/ | head -3
+curl -sSI https://www.faziz-dev.com/ | head -3
+```
+
+Both should print a 301 from Netlify with no certificate error. If the
+certificate isn't issued within an hour, roll back.
 
 ## 5. Verify on real DNS
 
@@ -107,7 +126,9 @@ dig +short www.faziz-dev.com CNAME
 node apps/web/scripts/check-live-routes.mjs
 ```
 
-Every row should pass, with `[Netlify]` on every hop. Also check by hand in a
+It should exit 0. Every faziz-dev.com row asserts that Netlify answered the
+first hop, so a Vercel answer from a cached DNS record fails the row. Run it
+again after a few hours if it does. Also check by hand in a
 private browser window: `https://faziz-dev.com/connect` (the slide QR target),
 `https://www.faziz-dev.com/slides/caching-payloads-dark-arts/`, and
 `http://faziz-dev.com/talks` (Netlify upgrades HTTP to HTTPS first, so
@@ -119,24 +140,37 @@ Address. It should still say the move is in progress. URL Inspection on
 
 ## 6. Retire Vercel
 
-Wait at least 48 hours after step 5, so old DNS answers have expired.
+Vercel is the rollback, so keep it live and untouched for two weeks after
+step 5. Don't remove its domains and don't pause it: a paused project answers
+503, and re-attaching domains takes its own verification. The one exception is
+the Git integration. Disconnecting it now is safe (Vercel → the project →
+Settings → Git → Disconnect). It builds every push and posts a failing
+"Vercel" check on PRs. A failed build never replaces the live deployment.
 
-1. Vercel → the faziz-dev project → Settings → Domains → remove
-   `faziz-dev.com` and `www.faziz-dev.com`. The domain is registered at
-   GoDaddy, so this removes nothing outside Vercel.
-2. Check step 5 again.
-3. Vercel → the project → Settings → Git → Disconnect. It still builds every
-   push and posts a failing "Vercel" check on PRs. A failed build never
-   replaces the live deployment, so this is noise until now.
-4. Delete the Vercel project, or pause it first if you want a fallback for a
-   week.
+After two weeks with step 5 still passing:
+
+1. Vercel → the project → Settings → Domains → remove `faziz-dev.com` and
+   `www.faziz-dev.com`. The domain is registered at GoDaddy, so this removes
+   nothing outside Vercel.
+2. Run the step 5 checks again.
+3. Delete the Vercel project.
 
 Do not delete the faziz-dev.com Search Console property or its verification
 TXT record.
 
 ## Rolling back
 
-Before step 4, delete the two domain aliases. Nothing else changed.
+This works until step 6 removes the domains from Vercel.
 
-After step 4, put back `A 76.76.21.21` and `CNAME cname.vercel-dns.com`
-while the Vercel project still exists.
+1. In the faziz-dev.com zone, delete the `NETLIFY` records for `faziz-dev.com`
+   and `www.faziz-dev.com`. A generated `NETLIFY` record blocks a conflicting
+   A or CNAME record, and it can survive removing the alias, so delete it
+   by hand.
+2. Add back `A 76.76.21.21` on the apex and `CNAME cname.vercel-dns.com` on
+   `www`, exactly as in your export.
+3. Remove the two domain aliases from the Netlify project.
+4. Check that Vercel answers again, with a valid certificate:
+   `curl -sSI https://faziz-dev.com/ | grep -i server` should say Vercel.
+
+The PR's rules can stay deployed. They only act on hosts attached to the
+Netlify project.

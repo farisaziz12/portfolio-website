@@ -4,8 +4,12 @@
  *
  *   node apps/web/scripts/check-live-routes.mjs                  # production
  *   node apps/web/scripts/check-live-routes.mjs --origin https://deploy-preview-74--faris-aziz.netlify.app
+ *   node apps/web/scripts/check-live-routes.mjs --before-cutover # skip faziz-dev.com (still on Vercel)
  *   node apps/web/scripts/check-live-routes.mjs --legacy-only    # just the faziz-dev.com / netlify.app chains
- *   node apps/web/scripts/check-live-routes.mjs --resolve 75.2.60.5   # old hosts against Netlify before DNS moves
+ *   node apps/web/scripts/check-live-routes.mjs --legacy-only --resolve 75.2.60.5   # old hosts against Netlify before DNS moves
+ *
+ * Every faziz-dev.com row also asserts that Netlify answered the first hop, so
+ * a Vercel answer during DNS propagation fails instead of passing.
  *
  * --resolve pins faziz-dev.com and www.faziz-dev.com to that IP (curl --resolve,
  * certificate not checked), so the Netlify rules can be tested while DNS
@@ -21,6 +25,7 @@ const flag = (name) => {
 const ORIGIN = (flag('--origin') ?? 'https://farisaziz.com').replace(/\/$/, '');
 const RESOLVE_IP = flag('--resolve');
 const LEGACY_ONLY = args.includes('--legacy-only');
+const BEFORE_CUTOVER = args.includes('--before-cutover');
 const CANONICAL = 'https://farisaziz.com';
 const LEGACY = ['https://faziz-dev.com', 'https://www.faziz-dev.com'];
 
@@ -50,7 +55,7 @@ function chain(url, headers) {
 }
 
 let failures = 0;
-function report(name, hops, expect) {
+function reportRow(name, hops, expect) {
   const last = hops.at(-1);
   const redirects = hops.length - 1;
   const problems = [];
@@ -58,6 +63,7 @@ function report(name, hops, expect) {
   if (expect.status && last.status !== expect.status) problems.push(`status ${last.status} ≠ ${expect.status}`);
   if (expect.hops !== undefined && redirects > expect.hops) problems.push(`${redirects} redirects, want ≤ ${expect.hops}`);
   if (expect.permanent && hops.slice(0, -1).some((h) => h.status !== 301 && h.status !== 308)) problems.push('non-permanent redirect in chain');
+  if (expect.firstServer && !new RegExp(expect.firstServer, 'i').test(hops[0].server ?? '')) problems.push(`first hop served by ${hops[0].server ?? 'unknown'}, want ${expect.firstServer}`);
   if (expect.markdown) {
     if (!/text\/markdown/.test(last.type ?? '')) problems.push(`content-type ${last.type}`);
     if (!/accept/i.test(last.vary ?? '')) problems.push(`vary ${last.vary}`);
@@ -71,8 +77,9 @@ function report(name, hops, expect) {
 const HTML = { accept: 'text/html,application/xhtml+xml,*/*;q=0.8' };
 const MD = { accept: 'text/markdown' };
 
-console.log(`# Old hosts → ${CANONICAL}${RESOLVE_IP ? ` (pinned to ${RESOLVE_IP})` : ''}`);
-for (const host of LEGACY) {
+if (!BEFORE_CUTOVER) console.log(`# Old hosts → ${CANONICAL}${RESOLVE_IP ? ` (pinned to ${RESOLVE_IP})` : ''}`);
+for (const host of BEFORE_CUTOVER ? [] : LEGACY) {
+  const report = (name, hops, expect) => reportRow(name, hops, { firstServer: 'netlify', ...expect });
   report(`${host}/`, chain(`${host}/`, HTML), { final: `${CANONICAL}/`, status: 200, hops: 1, permanent: true });
   report(`${host}/talks?ref=x (query kept, slash added)`, chain(`${host}/talks?ref=x`, HTML), { final: `${CANONICAL}/talks/?ref=x`, status: 200, hops: 1, permanent: true });
   report(`${host}/consulting (renamed)`, chain(`${host}/consulting`, HTML), { final: `${CANONICAL}/services/`, status: 200, hops: 1, permanent: true });
@@ -83,8 +90,15 @@ for (const host of LEGACY) {
   report(`${host}/no-such-page-xyz (real 404)`, chain(`${host}/no-such-page-xyz`, HTML), { final: `${CANONICAL}/no-such-page-xyz`, status: 404, hops: 1, permanent: true });
   report(`${host}/talks/ Accept: text/markdown (redirect, not a copy)`, chain(`${host}/talks/`, MD), { final: `${CANONICAL}/talks/`, status: 200, hops: 1, permanent: true, markdown: true });
 }
+const report = reportRow;
+// The production netlify.app host: static pages, the SSR home page and short-path
+// route, and the Markdown edge function must all answer with the host redirect.
 const netlifyApp = 'https://faris-aziz.netlify.app';
+console.log(`\n# ${netlifyApp} → ${CANONICAL}`);
+report(`${netlifyApp}/ (SSR)`, chain(`${netlifyApp}/`, HTML), { final: `${CANONICAL}/`, status: 200, hops: 1, permanent: true });
 report(`${netlifyApp}/about/`, chain(`${netlifyApp}/about/`, HTML), { final: `${CANONICAL}/about/`, status: 200, hops: 1, permanent: true });
+report(`${netlifyApp}/no-such-page-xyz (SSR short path)`, chain(`${netlifyApp}/no-such-page-xyz`, HTML), { final: `${CANONICAL}/no-such-page-xyz`, status: 404, hops: 1, permanent: true });
+report(`${netlifyApp}/talks/ Accept: text/markdown`, chain(`${netlifyApp}/talks/`, MD), { final: `${CANONICAL}/talks/`, status: 200, hops: 1, permanent: true, markdown: true });
 const preview = hop('https://main--faris-aziz.netlify.app/');
 console.log(`${preview.status === 200 ? 'ok  ' : 'FAIL'} branch deploy main--faris-aziz.netlify.app is not redirected (${preview.status})`);
 if (preview.status !== 200) failures++;
