@@ -3,6 +3,7 @@
 import { Link, Section, Text, Hr } from '@react-email/components'
 import * as React from 'react'
 import * as s from './styles'
+import { SITE } from '../lib/site-url'
 
 /** Blue edge + yellow band (table cells: gradients aren't email-safe), wordmark, label. */
 export function EmailHeader({ label }: { label: string }) {
@@ -17,7 +18,7 @@ export function EmailHeader({ label }: { label: string }) {
         </tbody>
       </table>
       <Text style={{ margin: '0' }}>
-        <Link href="https://faziz-dev.com" style={s.wordmark}>Faris Aziz</Link>
+        <Link href={SITE} style={s.wordmark}>Faris Aziz</Link>
       </Text>
       <Text style={s.headerLabel}>{label}</Text>
     </Section>
@@ -31,7 +32,7 @@ export function EmailSignature({ name = 'Faris' }: { name?: string }) {
       <Hr style={s.divider} />
       <Text style={s.signature}>– {name}</Text>
       <Text style={s.signatureLink}>
-        <Link href="https://faziz-dev.com" style={s.link}>faziz-dev.com</Link>
+        <Link href={SITE} style={s.link}>farisaziz.com</Link>
       </Text>
     </>
   )

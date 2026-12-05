@@ -1,5 +1,6 @@
 ---
 import type { MarkProps } from 'astro-portabletext/types';
+import { isInternalHref } from '../../../lib/internal-link';
 
 interface LinkMarkDef extends Record<string, unknown> {
   href?: string;
@@ -10,7 +11,7 @@ type Props = MarkProps<LinkMarkDef>;
 
 const { node } = Astro.props;
 const href = node.markDef?.href ?? '#';
-const isInternal = href.startsWith('/') || href.startsWith('#') || /^https?:\/\/(www\.)?faziz-dev\.com/.test(href);
+const isInternal = isInternalHref(href);
 const newTab = !isInternal && (node.markDef?.openInNewTab ?? true);
 ---
 <a href={href} class="ds-textlink" target={newTab ? '_blank' : undefined} rel={newTab ? 'noopener noreferrer' : undefined}><slot /></a>

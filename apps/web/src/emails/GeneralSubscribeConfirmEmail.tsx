@@ -1,6 +1,7 @@
 import { Body, Container, Head, Heading, Html, Preview, Section, Text, Button } from '@react-email/components'
 import * as React from 'react'
 import * as s from './styles'
+import { SITE } from '../lib/site-url'
 import { EmailFooter, EmailHeader, EmailSignature } from './parts'
 
 interface Props {
@@ -33,13 +34,13 @@ export function GeneralSubscribeConfirmEmail({ name }: Props) {
             </Text>
 
             <Section style={s.buttonSection}>
-              <Button style={s.primaryButton} href="https://faziz-dev.com/workshops">Browse workshops</Button>
+              <Button style={s.primaryButton} href={`${SITE}/workshops`}>Browse workshops</Button>
             </Section>
 
             <EmailSignature />
           </Section>
 
-          <EmailFooter reason={"You received this because you subscribed at faziz-dev.com."} unsubscribe />
+          <EmailFooter reason={"You received this because you subscribed at farisaziz.com."} unsubscribe />
         </Container>
       </Body>
     </Html>
