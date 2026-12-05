@@ -1,5 +1,5 @@
 /**
- * Short attend redirects: faziz-dev.com/<shortPath> → /workshops/attend/<token>
+ * Short attend redirects: farisaziz.com/<shortPath> → /workshops/attend/<token>
  *
  * Reserved so CMS editors cannot shadow real site routes.
  */
@@ -89,12 +89,12 @@ export function isReservedWorkshopShortPath(path: string): boolean {
   return RESERVED.has(path.trim().toLowerCase());
 }
 
-export function workshopShortUrl(shortPath: string, origin = 'https://faziz-dev.com'): string {
+export function workshopShortUrl(shortPath: string, origin = 'https://farisaziz.com'): string {
   const path = normalizeWorkshopShortPath(shortPath);
   if (!path) throw new Error(`Invalid workshop short path: ${shortPath}`);
   return `${origin.replace(/\/$/, '')}/${path}`;
 }
 
-export function workshopAttendUrl(token: string, origin = 'https://faziz-dev.com'): string {
+export function workshopAttendUrl(token: string, origin = 'https://farisaziz.com'): string {
   return `${origin.replace(/\/$/, '')}/workshops/attend/${token}`;
 }

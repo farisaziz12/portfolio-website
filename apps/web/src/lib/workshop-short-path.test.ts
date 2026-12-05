@@ -27,10 +27,10 @@ describe('workshop short path', () => {
   })
 
   it('builds short and attend URLs', () => {
-    assert.equal(workshopShortUrl('survive'), 'https://faziz-dev.com/survive')
+    assert.equal(workshopShortUrl('survive'), 'https://farisaziz.com/survive')
     assert.equal(
       workshopAttendUrl('react-alicante-2026-9241'),
-      'https://faziz-dev.com/workshops/attend/react-alicante-2026-9241'
+      'https://farisaziz.com/workshops/attend/react-alicante-2026-9241'
     )
   })
 })

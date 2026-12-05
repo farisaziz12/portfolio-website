@@ -6,7 +6,7 @@ describe('redirects', () => {
   it('only redirect to local paths, with no chains', () => {
     for (const [from, to] of Object.entries(REDIRECTS)) {
       assert.match(from, /^\/[a-z0-9/-]+$/);
-      assert.match(to, /^\/[a-z0-9/-]+$/);
+      assert.match(to, /^\/[a-z0-9/-]+\/$/, `${to} needs a trailing slash, or Netlify adds a second hop`);
       assert.ok(!isRedirected(to), `${from} → ${to} chains into another redirect`);
     }
   });

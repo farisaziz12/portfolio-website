@@ -1,4 +1,5 @@
 ---
+import { SITE } from '../../lib/site-url';
 export const prerender = false
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -136,7 +137,6 @@ const statusMeta: Record<string, { label: string; color: string }> = {
 };
 
 // ── Press kit quicklinks — deep links into /press-kit for organizer emails ──
-const SITE = 'https://faziz-dev.com';
 
 const bioQuicklinks = [
   { label: 'Short bio', url: `${SITE}/press-kit?bio=short#bios` },
@@ -253,7 +253,7 @@ const copyOnClick =
                   <option value="wide">Wide 16:9</option>
                 </select>
                 <button class="instance__copy" id="ql-combo-copy" type="button">
-                  <code id="ql-combo-url">faziz-dev.com/press-kit</code>
+                  <code id="ql-combo-url">farisaziz.com/press-kit</code>
                   <span class="lbl">Copy</span>
                 </button>
               </div>
@@ -296,7 +296,7 @@ const copyOnClick =
             </div>
           </div>
           <p class="admin-head__body">
-            Show the QR on a projector, or share the short link when set in Sanity (e.g. faziz-dev.com/survive). Materials stay available from the workshop date until the access window closes.
+            Show the QR on a projector, or share the short link when set in Sanity (e.g. farisaziz.com/survive). Materials stay available from the workshop date until the access window closes.
           </p>
         </div>
 
@@ -331,9 +331,9 @@ const copyOnClick =
               const resendDashboardUrl = instance.resendAudienceId
                 ? `https://resend.com/audiences/${instance.resendAudienceId}`
                 : null;
-              const attendUrl = `https://faziz-dev.com/workshops/attend/${instance.token}`;
+              const attendUrl = `${SITE}/workshops/attend/${instance.token}`;
               const shortUrl = instance.shortPath
-                ? `https://faziz-dev.com/${instance.shortPath}`
+                ? `${SITE}/${instance.shortPath}`
                 : undefined;
 
               return (
@@ -445,7 +445,7 @@ const copyOnClick =
       if (cropSel.value) params.set('crop', cropSel.value);
       const qs = params.toString();
       const hash = bioSel.value ? '#bios' : cropSel.value ? '#headshots' : '';
-      return `https://faziz-dev.com/press-kit${qs ? `?${qs}` : ''}${hash}`;
+      return `https://farisaziz.com/press-kit${qs ? `?${qs}` : ''}${hash}`;
     };
     const render = () => {
       urlEl.textContent = buildUrl().replace('https://', '');

@@ -28,7 +28,7 @@ describe('llms.txt', async () => {
     assert.ok(section, 'no "When to use this site" section');
     const items = section.trim().split('\n');
     assert.ok(items.length >= 5);
-    for (const item of items) assert.match(item, /^- \[[^\]]+\]\(https:\/\/faziz-dev\.com\/[^)]+\.md\): use (when|for) /);
+    for (const item of items) assert.match(item, /^- \[[^\]]+\]\(https:\/\/farisaziz\.com\/[^)]+\.md\): use (when|for) /);
   });
 
   it('says how to fetch Markdown and how to get in touch', () => {
@@ -40,7 +40,7 @@ describe('llms.txt', async () => {
   });
 
   it('links only to .md mirrors that exist', () => {
-    const links = [...body.matchAll(/\(https:\/\/faziz-dev\.com\/([a-z-]+)\.md\)/g)].map((m) => m[1]);
+    const links = [...body.matchAll(/\(https:\/\/farisaziz\.com\/([a-z-]+)\.md\)/g)].map((m) => m[1]);
     assert.ok(links.includes('privacy'));
     for (const page of new Set(links)) {
       assert.ok(existsSync(new URL(`../pages/${page}.md.ts`, import.meta.url)), `${page}.md.ts is missing`);
@@ -54,8 +54,8 @@ describe('404.md', () => {
     assert.equal(res.headers.get('Content-Type'), 'text/markdown; charset=utf-8');
     assert.match(body, /^# 404/);
     assert.ok(body.length >= 20);
-    assert.match(body, /https:\/\/faziz-dev\.com\/llms\.txt/);
-    assert.match(body, /https:\/\/faziz-dev\.com\/sitemap-index\.xml/);
+    assert.match(body, /https:\/\/farisaziz\.com\/llms\.txt/);
+    assert.match(body, /https:\/\/farisaziz\.com\/sitemap-index\.xml/);
   });
 });
 

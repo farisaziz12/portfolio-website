@@ -27,9 +27,8 @@ Astro.response.headers.set('Vary', 'Accept')
 
 if (hit?.token) return Astro.redirect(`/workshops/attend/${hit.token}`, 302)
 
-// Markdown clients get the Markdown 404 (routed at /404; see lib/markdown-negotiation.ts).
-if (Astro.request.headers.get('accept')?.includes('text/markdown')) return Astro.redirect('/404')
-
+// Markdown clients get the Markdown 404 body from the edge function, which
+// swaps any 404 for /404.md (lib/markdown-negotiation.ts). No redirect needed.
 Astro.response.status = 404
 ---
 

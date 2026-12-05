@@ -3,6 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import react from '@astrojs/react';
 import netlify from '@astrojs/netlify';
 import markdownNegotiation from './src/integrations/markdown-negotiation';
+import hostRedirects from './src/integrations/host-redirects';
 import { REDIRECTS } from './src/lib/redirects';
 import { SITE } from './src/lib/site-url';
 
@@ -16,12 +17,15 @@ export default defineConfig({
       filter: (page) =>
         !page.includes('/workshops/attend/') &&
         !page.includes('/admin') &&
-        !page.includes('/og/'),
+        !page.includes('/og/') &&
+        !page.endsWith('.md'),
     }),
     react(),
     // Markdown headers for the .md mirrors (_headers). Negotiation itself runs
     // in netlify/edge-functions/markdown-negotiation.ts.
     markdownNegotiation(),
+    // faziz-dev.com and the netlify.app hostname → farisaziz.com (lib/host-redirects.ts).
+    hostRedirects(),
   ],
   vite: {
     ssr: {

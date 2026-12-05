@@ -42,7 +42,7 @@ export default defineType({
       name: 'token',
       title: 'Access Token',
       type: 'slug',
-      description: 'Auto-generated from event name. Students access via faziz-dev.com/workshops/attend/[token]',
+      description: 'Auto-generated from event name. Students access via farisaziz.com/workshops/attend/[token]',
       options: {
         source: 'event',
         maxLength: 96,
@@ -62,7 +62,7 @@ export default defineType({
       title: 'Short redirect path',
       type: 'slug',
       description:
-        'Defaults from the event name (Generate). Override anytime with a memorable word — e.g. survive → faziz-dev.com/survive. Attendees type this instead of scanning the long token QR.',
+        'Defaults from the event name (Generate). Override anytime with a memorable word — e.g. survive → farisaziz.com/survive. Attendees type this instead of scanning the long token QR.',
       options: {
         source: 'event',
         maxLength: 48,
