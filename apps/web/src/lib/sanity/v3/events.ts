@@ -13,6 +13,7 @@ import {
   type SessionRole,
   type SessionStatus,
 } from 'shared';
+import { onSite } from '../../site-url';
 import { endOfLocalDay, isUpcoming } from './dates';
 import { load, memo, IMAGE, TALK_REF, WORKSHOP_REF } from './fetch';
 import type { EventEdition, Session } from './types';
@@ -110,7 +111,7 @@ export function normalizeEvent(raw: RawEvent, now = Date.now()): EventEdition {
       workshop: s.workshop ?? undefined,
       recordingUrl: s.recordingUrl,
       recordingMinutes: s.recordingMinutes,
-      slidesUrl: s.slidesUrl,
+      slidesUrl: onSite(s.slidesUrl),
       slidesNote: s.slidesNote,
       repoUrl: s.repoUrl,
       featured: s.featured,

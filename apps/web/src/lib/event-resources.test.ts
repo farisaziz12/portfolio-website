@@ -9,7 +9,9 @@ const { eventResources } = await import('./events-view');
 
 const NOW = Date.parse('2026-11-05T09:00:00Z');
 const TALK = { _id: 't', slug: 'caching', title: 'Caching, Payloads, and Other Dark Arts: Optimizing UX in Suboptimal Conditions' };
-const SLIDES = 'https://faziz-dev.com/slides/caching-payloads-heapcon/';
+// Sessions still carry the old host; the loader links the current one.
+const LEGACY_SLIDES = 'https://faziz-dev.com/slides/caching-payloads-heapcon/';
+const SLIDES = 'https://farisaziz.com/slides/caching-payloads-heapcon/';
 
 function make(date: string, session: Record<string, unknown> = {}) {
   return v3.normalizeEvent(
@@ -19,13 +21,13 @@ function make(date: string, session: Record<string, unknown> = {}) {
 }
 
 test('resources: an upcoming event shows slides that are already published', () => {
-  const e = make('2026-11-20', { slidesUrl: SLIDES, slidesNote: 'Interactive slide deck' });
+  const e = make('2026-11-20', { slidesUrl: LEGACY_SLIDES, slidesNote: 'Interactive slide deck' });
   assert.equal(e.isUpcoming, true);
   assert.equal(e.sessions[0].status, 'confirmed', 'status is not forced to delivered');
   const cells = eventResources(e);
   assert.deepEqual(
     cells.map((c) => [c.label, c.title, c.href, c.meta]),
-    [['Slides', 'Interactive slide deck', SLIDES, 'faziz-dev.com']]
+    [['Slides', 'Interactive slide deck', SLIDES, 'farisaziz.com']]
   );
 });
 
@@ -34,7 +36,7 @@ test('resources: an upcoming event with nothing published falls back to the plac
 });
 
 test('resources: a past event shows its slides', () => {
-  const e = make('2026-03-10', { slidesUrl: SLIDES });
+  const e = make('2026-03-10', { slidesUrl: LEGACY_SLIDES });
   assert.equal(e.isUpcoming, false);
   assert.deepEqual(eventResources(e).map((c) => [c.label, c.title, c.href]), [['Slides', 'Slide deck', SLIDES]]);
 });

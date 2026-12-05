@@ -10,6 +10,7 @@ import TalkHero from '../../components/talks/TalkHero.astro';
 import DeliveryList from '../../components/talks/DeliveryList.astro';
 import TalkAside from '../../components/talks/TalkAside.astro';
 import TalkVersions from '../../components/talks/TalkVersions.astro';
+import TalkSources from '../../components/talks/TalkSources.astro';
 import FoldText from '../../components/v3/FoldText.astro';
 import { getCatalogueTalks, getPraiseFor, getProfile, getTalks, getWriting, type TalkWithHistory } from '../../lib/sanity/v3';
 import { breadcrumbs, talkSchema } from '../../lib/seo';
@@ -116,6 +117,8 @@ const description = (talk.seo?.metaDescription || talk.summary || `A talk by Far
             )}
           </div>
         )}
+
+        <TalkSources talk={talk} />
 
         <TalkVersions talk={talk} />
 

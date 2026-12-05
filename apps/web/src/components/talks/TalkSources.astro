@@ -1,0 +1,62 @@
+---
+/**
+ * "Recordings and slides": every recording and slide deck of the talk, dated
+ * by its session. Same list as the .md mirror (talkSources).
+ */
+import type { TalkWithHistory } from '../../lib/sanity/v3';
+import { talkSources, deliveryCity, eventShortName } from '../../lib/talks';
+import Icon from '../v3/Icon.astro';
+
+interface Props {
+  talk: TalkWithHistory;
+}
+const sources = talkSources(Astro.props.talk);
+---
+
+{sources.length > 0 && (
+  <section class="tsrc" aria-labelledby="tsrc-title">
+    <h2 id="tsrc-title" class="tsrc__h2">Recordings and slides</h2>
+    <ol class="ds-rows tsrc__rows" role="list">
+      {sources.map(({ delivery: d, when, links }) => (
+        <li class="tsrc__row">
+          {when?.datetime ? <time class="tsrc__date" datetime={when.datetime}>{when.label}</time> : <span class="tsrc__date">{when?.label ?? 'Undated'}</span>}
+          {d && (
+            <span class="tsrc__event">
+              <a href={`/events/${d.event.slug}`} class="tsrc__name">{eventShortName(d.event)}</a>
+              {deliveryCity(d) && <span class="tsrc__place"> · {deliveryCity(d)}</span>}
+              {d.asTitle && <span class="tsrc__place"> · as “{d.asTitle}”</span>}
+            </span>
+          )}
+          <span class="tsrc__links">
+            {links.map((l) => (
+              <a href={l.href} target="_blank" rel="noopener noreferrer" class:list={['tsrc__link', { 'tsrc__link--on': l.kind === 'recording' }]} data-track={`talk-source-${l.kind}`}>
+                {l.label} <Icon name="external" size={10} /><span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            ))}
+          </span>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}
+
+<style>
+  .tsrc { display: flex; flex-direction: column; gap: 12px; }
+  .tsrc__h2 { font-size: 26px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; }
+  .tsrc__row { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 4px 18px; padding: 12px 0; }
+  /* Spans the event and links rows, so a date range that wraps doesn't push the links down. */
+  .tsrc__date { grid-row: span 2; font-size: 13px; color: rgb(var(--text-muted)); padding-top: 2px; }
+  .tsrc__event { font-weight: 700; }
+  .tsrc__name { color: rgb(var(--text)); text-decoration: none; }
+  .tsrc__name:hover { color: rgb(var(--accent-text)); }
+  .tsrc__place { color: rgb(var(--text-faint)); font-weight: 400; }
+  .tsrc__links { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
+  .tsrc__link { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; color: rgb(var(--text-muted)); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: rgb(var(--hairline)); }
+  .tsrc__link:hover { color: rgb(var(--text)); text-decoration-color: rgb(var(--yellow)); }
+  .tsrc__link--on { font-weight: 700; color: rgb(var(--accent-text)); }
+  @media (max-width: 560px) {
+    .tsrc__row { grid-template-columns: minmax(0, 1fr); }
+    .tsrc__date { grid-row: auto; }
+    .tsrc__links { grid-column: 1; }
+  }
+</style>

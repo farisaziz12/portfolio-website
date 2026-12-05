@@ -152,7 +152,7 @@ export interface Profile {
   travelBase: string;
   replyTime: string;
   links: { linkedin?: string; bluesky?: string; twitter?: string; github?: string; youtube?: string; mentorcruise?: string };
-  bios: { short?: string; medium?: string; long?: string; updatedAt?: string };
+  bios: { short: string; medium: string; long: string; updatedAt?: string };
   photos: PressPhoto[];
   topicPillars: TopicPillar[];
   formats: SpeakingFormat[];
@@ -176,10 +176,10 @@ export interface SiteSettings {
   siteTitle: string;
   siteUrl: string;
   nowLine: string;
-  metaDescription?: string;
+  metaDescription: string;
   keywords: string[];
   ogImage?: SanityImage;
-  twitterHandle?: string;
+  twitterHandle: string;
   discoveryCallUrl: string;
   introEnabled: boolean;
   links: { linkedin?: string; github?: string; youtube?: string; bluesky?: string };

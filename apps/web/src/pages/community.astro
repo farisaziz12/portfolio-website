@@ -12,7 +12,7 @@ import InvitePanel from '../components/v3/InvitePanel.astro';
 import CommunityPillars from '../components/community/CommunityPillars.astro';
 import CaseStudy from '../components/community/CaseStudy.astro';
 import { getPrimaryCommunity, getProfile, getCommunityPraise, getWriting, getSpeakingStats, getHomePage, getMetricsByDomain, getPhotos, monthYear, type SanityImage } from '../lib/sanity/v3';
-import { breadcrumbs, SITE } from '../lib/seo';
+import { breadcrumbs, communityId, PERSON_ID } from '../lib/seo';
 
 const home = await getHomePage();
 const [primary, profile, quotes, writing, stats, communityMetrics, media] = await Promise.all([
@@ -64,12 +64,12 @@ const description = `How Faris Aziz hosts meetups, teaches at them and builds th
       ? [
           {
             '@type': 'Organization',
-            '@id': `${SITE}/community#${community.slug}`,
+            '@id': communityId(community.name),
             name: community.name,
             ...(community.url ? { url: community.url } : {}),
             ...(community.founded ? { foundingDate: String(community.founded) } : {}),
             ...(community.city ? { location: { '@type': 'Place', name: community.city } } : {}),
-            founder: { '@id': `${SITE}/#person` },
+            founder: { '@id': PERSON_ID },
             ...(community.recognition.length ? { award: community.recognition.map((r) => [r.title, r.issuer, r.year].filter(Boolean).join(', ')) } : {}),
           },
         ]

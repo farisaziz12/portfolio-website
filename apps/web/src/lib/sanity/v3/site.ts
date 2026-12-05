@@ -7,7 +7,7 @@ import groq from 'groq';
 import { formatLegacyMetric, LEGACY_METRIC_AREA, type MetricDomain } from 'shared';
 import { monthYear } from './dates';
 import { DEFAULT_COMMUNITY, DEFAULT_HOME, DEFAULT_PROFILE, DEFAULT_SITE } from './defaults';
-import { fillFacts, fillFactsDeep, type FactContext } from './facts';
+import { factSafe, fillFacts, fillFactsDeep, personDescription, type FactContext, type PersonIdentity } from './facts';
 import { load, memo, IMAGE, TALK_REF } from './fetch';
 import { getSpeakingStats } from './stats';
 import type {
@@ -38,7 +38,8 @@ const str = (v: string | null | undefined, fallback = ''): string => (v && v.tri
 
 export const siteSettingsQuery = groq`*[_type == "siteSettings"] | order(_updatedAt desc)[0] {
   siteTitle, siteUrl, nowLine, tagline, metaDescription, defaultMetaDescription, keywords, ogImage,
-  twitterHandle, linkedinUrl, githubUrl, youtubeUrl, blueskyUrl, discoveryCallUrl, introEnabled
+  twitterHandle, linkedinUrl, githubUrl, youtubeUrl, blueskyUrl, discoveryCallUrl, introEnabled,
+  "person": *[_type == "speakerProfile"] | order(_updatedAt desc)[0] { name, jobTitle, travelBase }
 }`;
 
 interface RawSettings {
@@ -57,18 +58,33 @@ interface RawSettings {
   blueskyUrl?: string;
   discoveryCallUrl?: string;
   introEnabled?: boolean;
+  person?: RawIdentity | null;
+}
+
+type RawIdentity = Pick<RawProfile, 'name' | 'jobTitle' | 'travelBase'>;
+
+/** Name, title and home from the speaker profile, else the defaults. Profile, settings and JSON-LD all read this. */
+export function personIdentity(p: RawIdentity | null | undefined): PersonIdentity & { travelBase: string } {
+  const d = DEFAULT_PROFILE;
+  const travelBase = str(p?.travelBase, d.travelBase);
+  return { name: str(p?.name, d.name), jobTitle: str(p?.jobTitle, d.jobTitle), travelBase, home: basedIn(travelBase) };
 }
 
 export function getSiteSettings(): Promise<SiteSettings> {
   return memo('site:settings', async () => {
     const [s, facts] = await Promise.all([load<RawSettings | null>(siteSettingsQuery, null), getFactContext()]);
     const d = DEFAULT_SITE;
+    const who = personIdentity(s?.person);
     return {
       siteTitle: str(s?.siteTitle, d.siteTitle),
       siteUrl: str(s?.siteUrl, d.siteUrl).replace(/\/$/, ''),
       nowLine: fillFacts(str(s?.nowLine, d.nowLine), facts),
-      // Meta / OG / Twitter description. Quote counts as {talks} / {countries}, never as typed numbers.
-      metaDescription: fillFacts(str(s?.metaDescription ?? s?.defaultMetaDescription, d.metaDescription), facts),
+      // Meta / OG / Twitter description. Quote counts as {sessions} / {countries}; copy that types
+      // them, or names another city or job title than the profile, is skipped for the next source.
+      metaDescription: fillFacts(
+        factSafe(s?.metaDescription, who) ?? factSafe(s?.defaultMetaDescription, who) ?? personDescription(who, facts.stats),
+        facts
+      ),
       keywords: s?.keywords ?? [],
       ogImage: s?.ogImage,
       twitterHandle: str(s?.twitterHandle, d.twitterHandle),
@@ -175,6 +191,7 @@ export function getProfile(): Promise<Profile> {
   return memo('site:profile', async () => {
     const [p, settings, facts] = await Promise.all([load<RawProfile | null>(profileQuery, null), getSiteSettings(), getFactContext()]);
     const d = DEFAULT_PROFILE;
+    const who = personIdentity(p);
     const legacyLong = p?.bioFull?.length ? toPlainText(p.bioFull) : undefined;
     const legacyRider = p?.technicalRequirements
       ? p.technicalRequirements.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
@@ -183,11 +200,11 @@ export function getProfile(): Promise<Profile> {
         })
       : [];
     return {
-      name: str(p?.name, d.name),
+      name: who.name,
       pronunciation: str(p?.pronunciation, d.pronunciation),
       tagline: str(p?.tagline, settings.nowLine || d.tagline),
-      jobTitle: str(p?.jobTitle, d.jobTitle),
-      travelBase: str(p?.travelBase, d.travelBase),
+      jobTitle: who.jobTitle,
+      travelBase: who.travelBase,
       replyTime: str(p?.replyTime, d.replyTime),
       links: {
         linkedin: p?.socialLinks?.linkedin || d.links.linkedin,

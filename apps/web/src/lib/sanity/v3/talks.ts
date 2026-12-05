@@ -5,6 +5,7 @@
  */
 import groq from 'groq';
 import { TALK_DELIVERY_ROLES } from 'shared';
+import { onSite } from '../../site-url';
 import { getAllEvents } from './events';
 import { load, memo, IMAGE, TALK_REF, WORKSHOP_REF } from './fetch';
 import type { EventEdition, Talk, TalkDelivery, TalkVersion, TalkWithHistory, Workshop, WorkshopWithHistory, AgendaItem } from './types';
@@ -47,7 +48,7 @@ function deliveriesFor(events: EventEdition[], match: (s: EventEdition['sessions
       if (s.status === 'cancelled' || !match(s)) continue;
       out.push({
         session: s,
-        event: { _id: e._id, title: e.title, slug: e.slug, date: e.date, location: e.location, isUpcoming: e.isUpcoming, seriesName: e.seriesName },
+        event: { _id: e._id, title: e.title, slug: e.slug, date: e.date, endDate: e.endDate, timezone: e.timezone, location: e.location, isUpcoming: e.isUpcoming, seriesName: e.seriesName, url: e.url },
       });
     }
   }
@@ -70,7 +71,7 @@ function withHistory(talk: Talk, familyIds: Set<string>, titles: Map<string, str
     : talk.fallbackVideoUrl
       ? { url: talk.fallbackVideoUrl }
       : undefined;
-  const slidesUrl = (best ?? delivered.find((d) => d.session.slidesUrl))?.session.slidesUrl ?? talk.fallbackSlidesUrl;
+  const slidesUrl = (best ?? delivered.find((d) => d.session.slidesUrl))?.session.slidesUrl ?? onSite(talk.fallbackSlidesUrl);
   return {
     ...talk,
     deliveries,

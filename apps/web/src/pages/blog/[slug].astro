@@ -16,7 +16,7 @@ import { TOPIC_SHORT } from 'shared';
 import type { PortableTextBlock, ArbitraryTypedObject } from '@portabletext/types';
 import { getWriting, fullDate } from '../../lib/sanity/v3';
 import { getWritingPost } from '../../lib/writing-post';
-import { breadcrumbs, SITE } from '../../lib/seo';
+import { breadcrumbs, pageUrl, PERSON_ID, SITE } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const items = await getWriting();
@@ -32,7 +32,7 @@ const minutes = post.minutes ?? item?.minutes;
 const related = writing
   .filter((i) => i.href !== `/blog/${slug}` && i.topic === post.topic)
   .slice(0, post.relatedTalk || post.relatedEvent ? 2 : 3);
-const url = `${SITE}/blog/${slug}`;
+const url = pageUrl(`/blog/${slug}`);
 const cover = post.coverImage?.asset ? post.coverImage : undefined;
 const caption = cover ? [cover.caption || cover.alt, cover.credit ? `Photo: ${cover.credit}` : ''].filter(Boolean).join(' · ') : '';
 const description = (post.seoDescription || post.excerpt || `${post.title}, by Faris Aziz.`).slice(0, 160);
@@ -62,7 +62,7 @@ const description = (post.seoDescription || post.excerpt || `${post.title}, by F
       mainEntityOfPage: { '@id': `${url}#page` },
       datePublished: post.publishedAt,
       ...(post.updatedAt ? { dateModified: post.updatedAt } : post.corrections.at(-1)?.date ? { dateModified: post.corrections.at(-1)!.date } : {}),
-      author: { '@id': `${SITE}/#person` },
+      author: { '@id': PERSON_ID },
       image: `${SITE}/og/blog/${slug}.png`,
       ...(post.topic ? { articleSection: TOPIC_SHORT[post.topic] } : {}),
       ...(post.tags.length ? { keywords: post.tags.join(', ') } : {}),

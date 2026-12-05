@@ -12,7 +12,7 @@ import LandingCards from '../../components/services/LandingCards.astro';
 import { getServiceLandingPages, getServiceLandingPage } from '../../lib/secondary-content';
 import { getProfile } from '../../lib/sanity/v3';
 import { urlFor } from '../../lib/sanity/client';
-import { breadcrumbs, SITE } from '../../lib/seo';
+import { breadcrumbs, pageUrl, PERSON_ID } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const pages = await getServiceLandingPages();
@@ -36,12 +36,12 @@ const ext = (href: string) => (/^https?:\/\//.test(href) ? { target: '_blank', r
 const schema = [
   {
     '@type': 'Service',
-    '@id': `${SITE}/services/${page.slug}#service`,
+    '@id': `${pageUrl(`/services/${page.slug}`)}#service`,
     name: page.heroHeadline,
     ...(page.seoDescription || page.heroSubheadline ? { description: page.seoDescription || page.heroSubheadline } : {}),
-    provider: { '@id': `${SITE}/#person` },
+    provider: { '@id': PERSON_ID },
     areaServed: 'Worldwide',
-    url: `${SITE}/services/${page.slug}`,
+    url: pageUrl(`/services/${page.slug}`),
   },
   ...(page.faqs.length
     ? [

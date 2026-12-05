@@ -79,3 +79,49 @@ test('check:stats: llms.txt, the .md mirrors and CMS copy agree on the fixture d
   const b = report.stats.breakdown;
   assert.equal(report.stats.sessionsDelivered, b.conferenceTalks + b.workshops + b.panels + b.guestSpots);
 });
+
+test('facts: a social-media "engagements" count is not a speaking claim', () => {
+  assert.deepEqual(facts.findStatClaims('~**6,000 engagements** on my posts'), []);
+  assert.equal(facts.findStatClaims('92+ speaking engagements')[0]?.value, 92);
+});
+
+const FARIS = { name: 'Faris Aziz', jobTitle: 'Staff Frontend Engineer', home: { city: 'Geneva', country: 'Switzerland' } };
+
+test('facts: SEO copy that types a count, another city or another job title is not used', () => {
+  assert.equal(facts.factSafe('Staff engineer. 80+ talks across 21 countries.', FARIS), undefined);
+  assert.equal(facts.factSafe('Conference speaker based in Zurich, Switzerland.', FARIS), undefined);
+  assert.equal(facts.factSafe('Faris is based in London', FARIS), undefined);
+  assert.equal(facts.factSafe('Staff Software Engineer specializing in React.', FARIS), undefined);
+  assert.equal(facts.factSafe('   ', FARIS), undefined);
+});
+
+test('facts: SEO copy that agrees with the profile is used as written', () => {
+  for (const ok of [
+    '{sessions} sessions in {countries} countries.',
+    'Co-founder of ZurichJS, based in Geneva.',
+    'Faris co-founded a Zurich-based meetup',
+    'Faris brought engineers from 6 countries to Geneva',
+    'Staff Frontend Engineer, based in Switzerland.',
+    'Speaking at ZurichJS Conf in Zürich.',
+  ]) {
+    assert.equal(facts.factSafe(ok, FARIS), ok);
+  }
+});
+
+test('facts: a home claim names a place; Zurich events and ZurichJS are not one', () => {
+  assert.deepEqual(facts.wrongBaseClaims('ZurichJS Founder based in Zurich. A Zurich-based meetup.', FARIS.home), ['based in Zurich']);
+  assert.deepEqual(facts.wrongBaseClaims('Lives in New York, works remotely.', FARIS.home), ['Lives in New York']);
+  assert.deepEqual(facts.wrongBaseClaims('Based out of Genève.', { city: 'Geneva' }), ['Based out of Genève']);
+  assert.deepEqual(facts.wrongBaseClaims('based in Zürich', { city: 'Zurich' }), []);
+  assert.deepEqual(facts.findStatClaims('brought engineers from 6 countries to Geneva'), []);
+  assert.equal(facts.findStatClaims('61 sessions in 19 countries').length, 2);
+});
+
+test('facts: the derived description states the profile title, city and live count', () => {
+  const stats = { sessionsDelivered: 84, countries: 19, cities: 28, asOf: '2026-12-05' };
+  const text = facts.personDescription(FARIS, stats);
+  assert.match(text, /^Faris Aziz, Staff Frontend Engineer in Geneva /);
+  assert.match(text, /84 sessions in 19 countries as of 5th Dec 2026\./);
+  assert.deepEqual(facts.wrongTitleClaims(text, FARIS.jobTitle), []);
+  assert.deepEqual(facts.wrongBaseClaims(text, FARIS.home), []);
+});

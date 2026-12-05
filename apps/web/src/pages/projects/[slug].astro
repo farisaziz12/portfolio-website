@@ -9,7 +9,7 @@ import Icon from '../../components/v3/Icon.astro';
 import { getProjects, getProjectBySlug } from '../../lib/secondary-content';
 import { yearOf } from '../../lib/sanity/v3';
 import { urlFor } from '../../lib/sanity/client';
-import { breadcrumbs, SITE } from '../../lib/seo';
+import { breadcrumbs, pageUrl, PERSON_ID } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const projects = await getProjects();
@@ -41,10 +41,10 @@ const facts = [
 const schema = [
   {
     '@type': 'CreativeWork',
-    '@id': `${SITE}/projects/${project.slug}#project`,
+    '@id': `${pageUrl(`/projects/${project.slug}`)}#project`,
     name: project.title,
     ...(project.description ? { description: project.description } : {}),
-    creator: { '@id': `${SITE}/#person` },
+    creator: { '@id': PERSON_ID },
     ...(project.links.liveUrl ? { url: project.links.liveUrl } : {}),
     ...(project.technologies.length ? { keywords: project.technologies.join(', ') } : {}),
   },

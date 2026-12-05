@@ -4,7 +4,7 @@
  * same everywhere. Everything is derived from the v3 loaders' shapes.
  */
 import { TOPICS, titleFor } from 'shared';
-import { fullDate, yearOf, type Praise, type TalkDelivery, type TalkWithHistory } from './sanity/v3';
+import { dateSpan, fullDate, localDate, recordingHost, yearOf, type Praise, type TalkDelivery, type TalkWithHistory } from './sanity/v3';
 
 type DeliveryEvent = TalkDelivery['event'];
 
@@ -76,6 +76,71 @@ export function deliveryCity(d: TalkDelivery): string {
   const l = d.event.location;
   if (l.isOnline) return 'Online';
   return l.city || l.country || '';
+}
+
+export interface SourceLink {
+  kind: 'recording' | 'slides' | 'code' | 'programme' | 'site';
+  label: string;
+  href: string;
+}
+
+/** When a session happened. `datetime` only for a single known day, so a range is never stated as its first day. */
+export interface SourceDate {
+  label: string;
+  datetime?: string;
+}
+
+/** One row of "Recordings and slides". Links stored on the talk itself have no session and no date. */
+export interface TalkSource {
+  delivery?: TalkDelivery;
+  when?: SourceDate;
+  links: SourceLink[];
+}
+
+/** The session's own day when it has a start time, else the edition's dates ("5th–6th Nov 2026"). */
+export function deliveryWhen(d: TalkDelivery): SourceDate {
+  const e = d.event;
+  if (d.session.startsAt) {
+    const day = localDate(d.session.startsAt, e.timezone);
+    return { label: fullDate(day), datetime: day };
+  }
+  if (e.endDate && e.endDate.slice(0, 10) !== e.date.slice(0, 10)) return { label: dateSpan(e.date, e.endDate) };
+  return { label: fullDate(e.date), datetime: e.date.slice(0, 10) };
+}
+
+const recordingLink = (href: string, minutes?: number): SourceLink => {
+  const detail = [recordingHost(href), minutes ? `${minutes} min` : ''].filter(Boolean).join(', ');
+  return { kind: 'recording', label: detail ? `Recording (${detail})` : 'Recording', href };
+};
+const slidesLink = (href: string): SourceLink => ({ kind: 'slides', label: /\.pdf($|\?)/i.test(href) ? 'Slides (PDF)' : 'Slides', href });
+
+/** "Recording (YouTube, 28 min)" · "Slides (PDF)" · "Programme" · "Event site". */
+function sessionLinks(d: TalkDelivery): SourceLink[] {
+  const s = d.session;
+  const out: SourceLink[] = [];
+  if (s.recordingUrl) out.push(recordingLink(s.recordingUrl, s.recordingMinutes));
+  if (s.slidesUrl) out.push(slidesLink(s.slidesUrl));
+  if (s.repoUrl) out.push({ kind: 'code', label: 'Code', href: s.repoUrl });
+  if (s.scheduleSourceUrl) out.push({ kind: 'programme', label: 'Programme', href: s.scheduleSourceUrl });
+  else if (d.event.url) out.push({ kind: 'site', label: 'Event site', href: d.event.url });
+  return out;
+}
+
+/**
+ * Every recording and slide deck of a talk: each past session that left one, newest first, with
+ * its date and the programme (or event site) that dates it; then the talk's own recording or
+ * slides (the ones the hero links) when no session carries them. The talk page and its .md
+ * mirror both render exactly this list.
+ */
+export function talkSources(t: Pick<TalkWithHistory, 'deliveries' | 'recording' | 'slidesUrl'>): TalkSource[] {
+  const rows: TalkSource[] = t.deliveries
+    .filter((d) => !d.event.isUpcoming && (d.session.recordingUrl || d.session.slidesUrl))
+    .map((d) => ({ delivery: d, when: deliveryWhen(d), links: sessionLinks(d) }));
+  const listed = new Set(rows.flatMap((r) => r.links.map((l) => l.href)));
+  const own: SourceLink[] = [];
+  if (t.recording && !listed.has(t.recording.url)) own.push(recordingLink(t.recording.url, t.recording.minutes));
+  if (t.slidesUrl && !listed.has(t.slidesUrl)) own.push(slidesLink(t.slidesUrl));
+  return own.length ? [...rows, { links: own }] : rows;
 }
 
 export interface DeliveryYear {
