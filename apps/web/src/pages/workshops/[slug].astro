@@ -54,7 +54,7 @@ const schema = [
   <div class="ds-wrap wsp">
     <div class="wsp__main">
       <header class="wsp__head">
-        <p class="ds-kicker"><a href="/workshops" class="is-muted wsp__crumb">Workshops</a><span aria-hidden="true"> · </span>{pillarLabel(w)}</p>
+        <p class="ds-kicker"><a href="/workshops" class="ds-crumb">Workshops</a><span aria-hidden="true"> · </span>{pillarLabel(w)}</p>
         <h1 class="ds-h1 wsp__title">{w.title}</h1>
         {lede && <p class="ds-lede wsp__intro">{lede}</p>}
       </header>
@@ -119,8 +119,6 @@ const schema = [
   .wsp { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 56px; padding-top: 48px; padding-bottom: 64px; }
   .wsp__main { display: flex; flex-direction: column; gap: 30px; min-width: 0; }
   .wsp__head { display: flex; flex-direction: column; gap: 14px; }
-  .wsp__crumb { text-decoration: none; }
-  .wsp__crumb:hover { color: rgb(var(--text)); }
   .wsp__title { font-size: clamp(38px, 6vw, 52px); overflow-wrap: anywhere; }
   .wsp__intro { font-size: clamp(16px, 1.7vw, 18px); line-height: 1.55; max-width: 58ch; }
   .wsp__prose { display: flex; flex-direction: column; gap: 12px; max-width: 66ch; }

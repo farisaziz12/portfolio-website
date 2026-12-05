@@ -26,7 +26,7 @@ img, video, svg { max-width: 100%; }
 a { color: inherit; }
 ::selection { background: rgb(var(--yellow)); color: rgb(var(--on-yellow)); }
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 3px solid rgb(var(--yellow));
+  outline: 3px solid rgb(var(--focus));
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -50,6 +50,9 @@ a { color: inherit; }
   color: rgb(var(--accent-text)); line-height: 1.3; margin: 0;
 }
 .ds-kicker .is-muted { color: rgb(var(--text-muted)); }
+/* Breadcrumb link in a kicker. Underlined so it isn't told apart from the kicker by colour alone (WCAG 1.4.1). */
+.ds-crumb { color: rgb(var(--text-muted)); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.ds-crumb:hover { color: rgb(var(--text)); }
 .ds-h1 { font-size: clamp(38px, 6.2vw, 56px); line-height: 0.96; letter-spacing: -0.045em; font-weight: 800; }
 .ds-h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1; letter-spacing: -0.04em; font-weight: 800; }
 .ds-h2--sm { font-size: clamp(26px, 3vw, 34px); }
@@ -157,6 +160,7 @@ a { color: inherit; }
   box-sizing: border-box; background: rgb(var(--panel)); color: rgb(var(--panel-text));
   border-radius: var(--radius-card); padding: clamp(22px, 3vw, 32px);
 }
+.ds-panel > * { --focus: var(--panel-focus); }
 .ds-panel .ds-kicker { color: rgb(var(--panel-kicker)); }
 .ds-panel .ds-body, .ds-panel p { color: rgb(var(--panel-muted)); }
 .ds-panel h2, .ds-panel h3 { color: rgb(var(--panel-text)); }

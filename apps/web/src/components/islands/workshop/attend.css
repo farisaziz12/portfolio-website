@@ -41,7 +41,7 @@
 .wsa-row__go { font-size: 13px; font-weight: 700; color: rgb(var(--text-faint)); transition: color 0.15s, transform 0.15s; }
 .wsa-row:hover .wsa-row__title, .wsa-row:focus-visible .wsa-row__title { color: rgb(var(--accent-text)); }
 .wsa-row:hover .wsa-row__go { color: rgb(var(--text)); transform: translateX(3px); }
-.wsa-row:focus-visible { outline: 3px solid rgb(var(--yellow)); outline-offset: 2px; border-radius: 4px; }
+.wsa-row:focus-visible { outline: 3px solid rgb(var(--focus)); outline-offset: 2px; border-radius: 4px; }
 
 .wsa-done { margin-top: 40px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 24px; }
 .wsa-done h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }

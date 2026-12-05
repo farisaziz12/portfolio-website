@@ -18,7 +18,7 @@
 .inq-pill { position: relative; color: rgb(var(--text-muted)); }
 .inq-pill.is-active { color: rgb(var(--on-yellow)); }
 .inq-pill input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.inq-pill:has(input:focus-visible) { outline: 3px solid rgb(var(--yellow)); outline-offset: 2px; }
+.inq-pill:has(input:focus-visible) { outline: 3px solid rgb(var(--focus)); outline-offset: 2px; }
 @media (pointer: coarse) { .inq-pill { min-height: 44px; } }
 
 .inq-submit { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
@@ -31,14 +31,14 @@
   background: rgb(var(--surface)); border: 1px solid rgb(var(--yellow));
 }
 .inq-failed:focus { outline: none; }
-.inq-failed:focus-visible { outline: 3px solid rgb(var(--yellow)); outline-offset: 2px; }
+.inq-failed:focus-visible { outline: 3px solid rgb(var(--focus)); outline-offset: 2px; }
 .inq-failed__title { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; text-wrap: balance; }
 .inq-failed__body { margin: 0; font-size: 14.5px; line-height: 1.5; color: rgb(var(--text-muted)); }
 
 /* Accepted: the cream panel + celebrating duck */
 .inq-accepted { display: grid; grid-template-columns: minmax(0, 1fr) 130px; gap: 20px; align-items: center; max-width: 640px; }
 .inq-accepted:focus { outline: none; }
-.inq-accepted:focus-visible { outline: 3px solid rgb(var(--yellow)); outline-offset: 2px; }
+.inq-accepted:focus-visible { outline: 3px solid rgb(var(--focus)); outline-offset: 2px; }
 .inq-accepted__text { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .inq-accepted__title { margin: 0; font-size: clamp(22px, 2.4vw, 26px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; text-wrap: balance; overflow-wrap: anywhere; }
 .inq-accepted .inq-accepted__body { margin: 0; font-size: 14.5px; line-height: 1.5; overflow-wrap: anywhere; }
@@ -65,6 +65,6 @@
 .contact-failed .inq-failed__title { font-size: 18px; }
 .contact-sent { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding-top: 4px; }
 .contact-sent:focus { outline: none; }
-.contact-sent:focus-visible { outline: 3px solid rgb(var(--yellow)); outline-offset: 4px; }
+.contact-sent:focus-visible { outline: 3px solid rgb(var(--focus)); outline-offset: 4px; }
 .contact-sent__title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
 .contact-sent__again { background: none; border-top: 0; border-left: 0; border-right: 0; padding: 0 0 1px; cursor: pointer; font-family: var(--font); }
