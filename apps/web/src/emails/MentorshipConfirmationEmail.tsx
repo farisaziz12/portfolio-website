@@ -41,7 +41,7 @@ export function MentorshipConfirmationEmail({ name, replyTime = 'two working day
             <EmailSignature />
           </Section>
 
-          <EmailFooter reason={"You received this because you submitted a mentorship inquiry at faziz-dev.com."} />
+          <EmailFooter reason={"You received this because you submitted a mentorship inquiry at farisaziz.com."} />
         </Container>
       </Body>
     </Html>

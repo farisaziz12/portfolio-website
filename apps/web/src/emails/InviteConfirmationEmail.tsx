@@ -1,6 +1,7 @@
 import { Body, Container, Head, Heading, Html, Link, Preview, Section, Text } from '@react-email/components'
 import * as React from 'react'
 import * as s from './styles'
+import { SITE } from '../lib/site-url'
 import { EmailFooter, EmailHeader, EmailSignature } from './parts'
 
 interface Props {
@@ -36,7 +37,7 @@ export function InviteConfirmationEmail({ name, event, replyTime = 'two working 
 
             <Text style={s.paragraph}>
               In the meantime, my{' '}
-              <Link href="https://faziz-dev.com/press-kit" style={s.link}>press kit</Link>{' '}
+              <Link href={`${SITE}/press-kit`} style={s.link}>press kit</Link>{' '}
               has everything you need to announce the talk: copy-paste bios, high-res headshots,
               and the practical details.
             </Text>
@@ -44,7 +45,7 @@ export function InviteConfirmationEmail({ name, event, replyTime = 'two working 
             <EmailSignature />
           </Section>
 
-          <EmailFooter reason={"You received this because you submitted a speaking invitation at faziz-dev.com."} />
+          <EmailFooter reason={"You received this because you submitted a speaking invitation at farisaziz.com."} />
         </Container>
       </Body>
     </Html>

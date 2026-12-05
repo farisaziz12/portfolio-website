@@ -1,6 +1,7 @@
 import { Body, Container, Head, Heading, Html, Preview, Section, Text, Button } from '@react-email/components'
 import * as React from 'react'
 import * as s from './styles'
+import { SITE } from '../lib/site-url'
 import { EmailFooter, EmailHeader, EmailSignature } from './parts'
 
 interface Props {
@@ -42,7 +43,7 @@ export function WorkshopFollowUpEmail({ name, workshopTitle, event, feedbackUrl 
             </Text>
 
             <Section style={s.buttonSection}>
-              <Button style={s.secondaryButton} href="https://faziz-dev.com/workshops">Browse workshops</Button>
+              <Button style={s.secondaryButton} href={`${SITE}/workshops`}>Browse workshops</Button>
             </Section>
 
             <EmailSignature />

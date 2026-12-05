@@ -35,7 +35,7 @@ export function ContactConfirmationEmail({ name, replyTime = 'two working days' 
             <EmailSignature />
           </Section>
 
-          <EmailFooter reason={"You received this because you sent a message via faziz-dev.com/contact."} />
+          <EmailFooter reason={"You received this because you sent a message via farisaziz.com/contact."} />
         </Container>
       </Body>
     </Html>
