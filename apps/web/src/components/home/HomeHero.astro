@@ -25,13 +25,23 @@ const parts = headlineParts(home.headline);
 const next = upcoming.slice(0, 2);
 const variant = home.heroVariant === 'fullbleed' ? 'fullbleed' : 'band';
 // "Netlify" in the kicker becomes an outline badge: the official mark plus the name in plain type (Netlify 2026 brand rules).
-const kickerParts = kicker.split(/\b(Netlify)\b/);
+// Split around "Netlify". A " ·" right after it joins the badge in a no-wrap group,
+// so a wrapped line never starts with a dot (an atomic inline is a break point).
+const [kBefore, kAfter] = (() => {
+  const i = kicker.search(/\bNetlify\b/);
+  return i < 0 ? [kicker, undefined] : [kicker.slice(0, i), kicker.slice(i + 'Netlify'.length)];
+})();
+const kDot = kAfter?.startsWith(' ·') ? ' ·' : '';
+const kRest = kAfter?.slice(kDot.length);
+// Each "·" segment after the badge stays whole ("ZurichJS co-founder" never breaks at its hyphen).
+const kRestParts = kRest ? kRest.trim().split(/(?<=·) /) : [];
+const NETLIFY_URL = 'https://www.netlify.com/?utm_source=farisaziz.com&utm_medium=referral&utm_campaign=personal-site&utm_content=home-hero';
 const place = (e: EventEdition) => (e.location.isOnline ? 'Online' : e.location.city);
 ---
 
 {variant === 'band' ? (
   <SkewHero image={photos[0]} focus="60% 20%" height={620} bandWidth={50} giant="Faris" class="hh">
-    <p class="ds-kicker">{kickerParts.map((t) => (t === 'Netlify' ? <span class="hh__badge"><Icon name="netlify" size={14} class="hh__mark" /><span class="hh__badge-name">{t}</span></span> : t))}</p>
+    <p class="ds-kicker">{kBefore}{kAfter !== undefined && (<span class="hh__keep"><a href={NETLIFY_URL} class="hh__badge" target="_blank" rel="noopener" data-track="home-hero-netlify"><Icon name="netlify" size={14} class="hh__mark" /><span class="hh__badge-name">Netlify</span></a>{kDot}</span>)}{kRestParts.map((p) => <> <span class="hh__keep">{p}</span></>)}</p>
     <h1 class="hh__h1">{parts.map((p) => (p.mark ? <span class="ds-mark">{p.text}</span> : p.text))}</h1>
     <p class="hh__intro">{home.intro}</p>
     <div class="hh__actions">
@@ -60,7 +70,7 @@ const place = (e: EventEdition) => (e.location.isOnline ? 'Online' : e.location.
     <span class="hfb__band" aria-hidden="true"></span>
     <div class="ds-wrap hfb__text">
       <div class="hfb__col">
-        <p class="ds-kicker">{kickerParts.map((t) => (t === 'Netlify' ? <span class="hh__badge"><Icon name="netlify" size={14} class="hh__mark" /><span class="hh__badge-name">{t}</span></span> : t))}</p>
+        <p class="ds-kicker">{kBefore}{kAfter !== undefined && (<span class="hh__keep"><a href={NETLIFY_URL} class="hh__badge" target="_blank" rel="noopener" data-track="home-hero-netlify"><Icon name="netlify" size={14} class="hh__mark" /><span class="hh__badge-name">Netlify</span></a>{kDot}</span>)}{kRestParts.map((p) => <> <span class="hh__keep">{p}</span></>)}</p>
         <h1 class="hh__h1 hh__h1--xl">{parts.map((p) => (p.mark ? <span class="ds-mark">{p.text}</span> : p.text))}</h1>
         <p class="hh__intro">{home.intro}</p>
         <div class="hh__actions">
@@ -92,7 +102,14 @@ const place = (e: EventEdition) => (e.location.isOnline ? 'Online' : e.location.
     padding: 0.32em 0.8em 0.32em 0.62em; margin: 0 0.2em;
     border: 1px solid rgb(var(--badge-border, var(--hairline-strong))); border-radius: 999px;
     color: rgb(var(--badge-text, var(--text))); line-height: 1; vertical-align: var(--badge-shift, -0.19em);
+    text-decoration: none; transition: border-color 0.15s, background-color 0.15s;
   }
+  .hh__badge:hover { border-color: rgb(var(--badge-text, var(--text)) / 0.6); background: rgb(var(--badge-text, var(--text)) / 0.06); }
+  .hh__badge:focus-visible { outline: 2px solid rgb(var(--focus)); outline-offset: 2px; }
+  /* The badge is taller than a kicker line, so the hero kicker gets extra leading:
+     a wrapped line never sits against the pill. */
+  :global(.hh .ds-kicker), .hfb .ds-kicker { line-height: 2.4; }
+  .hh__keep { white-space: nowrap; }
   .hh__badge-name { display: block; padding-top: var(--badge-name-nudge, 0.02em); }
   :global(.hh__mark) { display: block; width: 1.1em; height: 1.1em; color: rgb(var(--netlify-mark)); }
   .hh__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
