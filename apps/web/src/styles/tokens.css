@@ -29,6 +29,9 @@
   --c-green: 108 196 140;       /* #6CC48C — "hosted" role */
   --c-green-text: 33 118 70;    /* #217646 — green text on cream */
   --c-yellow-text: 143 106 0;   /* #8F6A00 — yellow-family text on cream */
+  /* Netlify mark in the home hero: the official light/dark logo variants, never recoloured. */
+  --c-netlify-mark-light: 19 22 25;  /* #131619 — Netlify off-black, logo on light */
+  --c-netlify-mark-dark: 255 255 255;/* #FFFFFF — logo on dark */
 
   /* Semantic (dark = default) */
   --ground: var(--c-ink);
@@ -43,6 +46,7 @@
   --on-yellow: var(--c-ink);
   /* Kickers & small accent text: yellow on ink, blue on cream */
   --accent-text: var(--c-yellow);
+  --netlify-mark: var(--c-netlify-mark-dark);
   /* The one invitation panel per page: cream on ink (inverts in light) */
   --panel: var(--c-cream);
   --panel-text: var(--c-ink);
@@ -138,6 +142,7 @@
   --text-muted: var(--c-cream-muted);
   --text-faint: 107 101 93;      /* #6B655D — ≥4.5:1 on cream */
   --accent-text: var(--c-blue-text);
+  --netlify-mark: var(--c-netlify-mark-light);
   --panel: var(--c-ink);
   --panel-text: var(--c-cream);
   --panel-muted: var(--c-muted);

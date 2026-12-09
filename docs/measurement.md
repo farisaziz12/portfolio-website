@@ -61,7 +61,7 @@ project settings).
 
 | Event | Fires when | Properties |
 |---|---|---|
-| `cta_click` | Any element with `data-track` is clicked (document-level listener) | `cta` (slug, e.g. `header-cta`, `contact-door`, `contact-panel-primary`, `talk-stickybar`, `megamenu-invite`, `megamenu-discovery-call`), `label`, `href`, `path` |
+| `cta_click` | Any element with `data-track` is clicked (document-level listener) | `cta` (slug, e.g. `header-cta`, `contact-door`, `contact-panel-primary`, `talk-stickybar`, `megamenu-invite`, `megamenu-discovery-call`, `home-hero-netlify`), `label`, `href`, `path` |
 | `invite_form_submitted` | Speaker invite form success (`/invite`) | `format`, `audience_size`, `event`, `has_date`, `has_location` |
 | `mentorship_inquiry_submitted` | Mentorship inquiry success (`/mentorship`) | `budget`, `currency`, `timeline`, `cadence` |
 | `contact_form_submitted` | General contact form success (`/contact`) | `topic` (`role` / `speaking` / `consulting` / `mentorship` / `other`), `has_company`, `message_length` |
