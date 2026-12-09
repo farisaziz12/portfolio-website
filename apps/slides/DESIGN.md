@@ -1,8 +1,8 @@
 # Faris Slides design contract
 
 This file is the implementation-facing design contract for the presentation
-system. The source brief remains in `docs/PROJECT_BRIEF.md`; visual rules and
-acceptance detail remain in `docs/DESIGN_SPEC.md` and `docs/ACCEPTANCE.md`.
+system. The source brief remains in `docs/PROJECT_BRIEF.md`; visual rules remain
+in `docs/DESIGN_SPEC.md`.
 
 ## Product scope
 
@@ -431,8 +431,8 @@ values, and the remaining stylesheets own composition, code, and motion.
 - Change shared color/type/spacing in tokens; do not copy CSS into each deck.
 - Change one layout's composition in its Vue file and layout stylesheet.
 - Change override behavior in the typed resolver, not in individual layouts.
-- Reproduce P1 with the root package scripts; `scripts/capture-p1.mjs` owns
-  browser evidence, not presentation behavior.
+- Capture browser evidence with `pnpm slides review <talk>`; it owns
+  screenshots, not presentation behavior.
 
 The showcase is a visual fixture, not a researched conference talk. Its cache
 example is illustrative and assumes external `productCache` and `catalog`

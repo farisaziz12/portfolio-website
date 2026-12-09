@@ -1,8 +1,4 @@
-/**
- * Praise: V3 `praise` documents, plus V2 `socialPost` / `testimonial` mapped
- * into the same shape until they're migrated. A legacy document is skipped
- * once a praise document records it in `legacyId`.
- */
+/** Praise: what people said about Faris, from `praise` documents. */
 import groq from 'groq';
 import { PRAISE_TOPICS, type PraisePlatform, type PraiseTopic } from 'shared';
 import { load, memo, TALK_REF, WORKSHOP_REF } from './fetch';
@@ -11,21 +7,10 @@ import type { Praise } from './types';
 
 const EVENT_REF = `{ _id, title, "slug": slug.current }`;
 
-export const praiseQuery = groq`{
-  "praise": *[_type == "praise" && defined(quote)] {
-    _id, quote, pullQuote, platform, url, date, topic, label, featured, order, legacyId,
-    "author": author{ name, handle, headline, image },
-    "talk": talk->${TALK_REF}, "workshop": workshop->${WORKSHOP_REF}, "event": event->${EVENT_REF}
-  },
-  "social": *[_type == "socialPost" && defined(content)] {
-    _id, "quote": content, platform, url, "date": postDate, context, featured, order,
-    "author": { "name": author, "handle": authorHandle, "headline": authorRole, "image": authorImage },
-    "talk": relatedTalk->${TALK_REF}, "event": relatedEvent->${EVENT_REF}
-  },
-  "testimonials": *[_type == "testimonial" && defined(quote)] {
-    _id, quote, type, "url": source, date, context, featured,
-    "author": { "name": author, "headline": array::join([role, company][defined(@)], " · "), "image": image }
-  }
+export const praiseQuery = groq`*[_type == "praise" && defined(quote)] {
+  _id, quote, pullQuote, platform, url, date, topic, label, featured, order,
+  "author": author{ name, handle, headline, image },
+  "talk": talk->${TALK_REF}, "workshop": workshop->${WORKSHOP_REF}, "event": event->${EVENT_REF}
 }`;
 
 type RawPraise = Omit<Praise, 'label' | 'featured' | 'topic' | 'platform'> & {
@@ -33,30 +18,11 @@ type RawPraise = Omit<Praise, 'label' | 'featured' | 'topic' | 'platform'> & {
   topic?: PraiseTopic;
   label?: string;
   featured?: boolean;
-  legacyId?: string;
-  context?: string;
-  type?: string;
 };
 
-const SOCIAL_CONTEXT: Record<string, PraiseTopic> = { talk: 'talk', work: 'work', recommendation: 'work', mention: 'stage', other: 'stage' };
-const TESTIMONIAL_CONTEXT: Record<string, PraiseTopic> = {
-  mentored: 'mentoring',
-  workshop_attendee: 'workshop',
-  conference_attendee: 'stage',
-  speaking: 'stage',
-  worked_together: 'work',
-  managed: 'work',
-  reported: 'work',
-  consulting: 'work',
-  collaboration: 'work',
-};
-const TESTIMONIAL_TYPE: Record<string, PraiseTopic> = { workshop: 'workshop', talk: 'talk', mentorcruise: 'mentoring' };
-
-function platformOf(p?: string, type?: string): PraisePlatform {
+function platformOf(p?: string): PraisePlatform {
   if (p === 'twitter' || p === 'x') return 'x';
   if (p === 'linkedin' || p === 'bluesky' || p === 'mentorcruise' || p === 'direct') return p;
-  if (type === 'linkedin') return 'linkedin';
-  if (type === 'mentorcruise') return 'mentorcruise';
   return 'direct';
 }
 
@@ -80,14 +46,14 @@ export function praiseLabel(p: Pick<Praise, 'topic' | 'talk' | 'workshop'> & { l
   }
 }
 
-function finish(raw: RawPraise, extra: Partial<Praise> = {}): Praise | null {
+function finish(raw: RawPraise): Praise | null {
   if (!raw.quote || !raw.author?.name) return null;
-  const topic = (extra.topic ?? raw.topic ?? (raw.talk ? 'talk' : 'stage')) as PraiseTopic;
+  const topic = raw.topic ?? (raw.talk ? 'talk' : 'stage');
   const base = {
     _id: raw._id,
     quote: raw.quote.trim(),
     pullQuote: raw.pullQuote,
-    platform: platformOf(raw.platform, raw.type),
+    platform: platformOf(raw.platform),
     url: raw.url,
     date: raw.date,
     author: raw.author,
@@ -97,31 +63,17 @@ function finish(raw: RawPraise, extra: Partial<Praise> = {}): Praise | null {
     event: raw.event ?? undefined,
     featured: Boolean(raw.featured),
     order: raw.order,
-    ...extra,
   } satisfies Omit<Praise, 'label'>;
   return { ...base, label: praiseLabel({ ...base, label: raw.label }) };
 }
 
 export function getAllPraise(): Promise<Praise[]> {
   return memo('praise:all', async () => {
-    const data = await load<{ praise: RawPraise[]; social: RawPraise[]; testimonials: RawPraise[] }>(praiseQuery, {
-      praise: [],
-      social: [],
-      testimonials: [],
-    });
-    const migrated = new Set((data.praise ?? []).map((p) => p.legacyId?.split(':').pop()).filter(Boolean));
-    const out = [
-      ...(data.praise ?? []).map((p) => finish(p)),
-      ...(data.social ?? [])
-        .filter((p) => !migrated.has(p._id))
-        .map((p) => finish(p, { legacy: true, topic: SOCIAL_CONTEXT[p.context ?? ''] ?? (p.talk ? 'talk' : 'stage') })),
-      ...(data.testimonials ?? [])
-        .filter((p) => !migrated.has(p._id))
-        .map((p) =>
-          finish(p, { legacy: true, topic: TESTIMONIAL_CONTEXT[p.context ?? ''] ?? TESTIMONIAL_TYPE[p.type ?? ''] ?? 'work' })
-        ),
-    ].filter((p): p is Praise => Boolean(p));
-    return out.sort(byCmsOrder);
+    const data = await load<RawPraise[]>(praiseQuery, []);
+    return (data ?? [])
+      .map(finish)
+      .filter((p): p is Praise => Boolean(p))
+      .sort(byCmsOrder);
   });
 }
 

@@ -183,7 +183,7 @@ docs.append({"_id": "event-react-paris-2025", "_type": "event", "title": "React 
 docs.append({"_id": "event-podcast-legacy", "_type": "event", "title": "Life of Dev", "slug": slug("life-of-dev"), "type": "podcast",
   "conference": "Life of Dev", "date": "2026-03-02", "location": {"isOnline": True}})
 
-# ── praise (V3) + legacy socialPost/testimonial ──
+# ── praise ──
 def pr(i, quote, name, headline, platform, date, topic, **kw):
     d = {"_id": f"praise-{i}", "_type": "praise", "quote": quote, "author": {"name": name, "headline": headline}, "platform": platform,
          "date": date, "topic": topic, "url": kw.pop("url", f"https://example.com/post/{i}")}
@@ -196,10 +196,6 @@ pr("ioannis", "An intense 3-hour crash course on production-ready patterns. The 
 pr("hammad", "Whenever I need guidance about my career, there is one person I always turn to.", "Hammad Hassan Bajwa", "mentee", "linkedin", "2025-12-02", "mentoring", featured=True)
 pr("mark", "Faris is awesome, and you should go attend ZurichJS Conf!", "Mark Erikson", "Redux maintainer", "x", "2025-12-10", "community", featured=True, author={"name": "Mark Erikson", "handle": "@acemarke", "headline": "Redux maintainer"})
 pr("daniel", "His warm-up exercise is one of the best things I have seen for a workshop.", "Daniel Afonso", "Developer Advocate", "x", "2025-04-08", "workshop", label="On the warm-up", featured=True, author={"name": "Daniel Afonso", "handle": "@danieljcafonso", "headline": "Developer Advocate"})
-docs.append({"_id": "socialPost-legacy-1", "_type": "socialPost", "url": "https://bsky.app/profile/x/post/1", "platform": "bluesky", "author": "Sam Legacy",
-  "authorHandle": "@sam.bsky.social", "content": "Great session on resilient UIs at React Alicante, lots to take home.", "postDate": "2026-09-13", "context": "talk", "relatedTalk": ref("talk-resilient")})
-docs.append({"_id": "testimonial-legacy-1", "_type": "testimonial", "type": "mentorcruise", "quote": "Faris helped me land my first senior role with a clear plan.",
-  "author": "Priya Legacy", "role": "Senior Engineer", "company": "Acme", "date": "2025-10-01", "context": "mentored", "source": "https://mentorcruise.com/mentor/farisaziz/"})
 
 # ── metrics ──
 def m(i, value, label, domain, as_of, definition, **kw):

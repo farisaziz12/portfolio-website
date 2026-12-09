@@ -42,7 +42,7 @@ NODE_PATH=/Users/farisaziz/.cache/codex-runtimes/codex-primary-runtime/dependenc
 node --test scripts/config.test.mjs scripts/illustrations.test.mjs
 CI=true pnpm typecheck
 CI=true pnpm build:variants
-CI=true pnpm capture:sprites
+pnpm slides review variants
 CI=true pnpm export:variants
 ```
 

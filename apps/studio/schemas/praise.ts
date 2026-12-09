@@ -3,9 +3,9 @@ import { PRAISE_PLATFORMS, PRAISE_TOPICS, titleFor } from 'shared';
 import { options, orderField } from './_fields';
 
 /**
- * One thing someone said about Faris, wherever they said it. Replaces the V2
- * `socialPost` + `testimonial` pair. Cards on /appreciation take the look of
- * their platform, and every card links to the original.
+ * One thing someone said about Faris, wherever they said it. Cards on
+ * /appreciation take the look of their platform, and every card links to the
+ * original.
  */
 export default defineType({
   name: 'praise',
