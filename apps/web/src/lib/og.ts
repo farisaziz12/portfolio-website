@@ -74,7 +74,7 @@ export async function renderOgCard(card: OgCard): Promise<Uint8Array<ArrayBuffer
   const titleSize = title.length > 70 ? 54 : title.length > 44 ? 62 : title.length > 26 ? 74 : 88;
   const mark = clamp(card.mark || 'F.', 5);
   const markSize = mark.length <= 2 ? 205 : mark.length <= 3 ? 160 : 125;
-  const byline = card.byline || 'Software engineer · speaker · ZurichJS co-founder';
+  const byline = card.byline || 'Senior Software Engineer, Netlify · speaker · ZurichJS co-founder';
 
   const markup = html(`
     <div style="display:flex; position:relative; width:1200px; height:630px; background:${INK}; font-family:'Figtree'; overflow:hidden;">

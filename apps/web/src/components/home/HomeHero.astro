@@ -8,6 +8,7 @@
  */
 import SkewHero from '../v3/SkewHero.astro';
 import SanityImg from '../v3/SanityImg.astro';
+import Icon from '../v3/Icon.astro';
 import { roleLabel } from '../../lib/events-view';
 import { headlineParts, dayMonth, type HomePage, type EventEdition, type SanityImage } from '../../lib/sanity/v3';
 
@@ -23,12 +24,14 @@ const { home, photos, kicker, upcoming } = Astro.props;
 const parts = headlineParts(home.headline);
 const next = upcoming.slice(0, 2);
 const variant = home.heroVariant === 'fullbleed' ? 'fullbleed' : 'band';
+// "Netlify" in the kicker gets the brand mark beside it (product name stays plain text, per Netlify's 2026 brand).
+const kickerParts = kicker.split(/\b(Netlify)\b/);
 const place = (e: EventEdition) => (e.location.isOnline ? 'Online' : e.location.city);
 ---
 
 {variant === 'band' ? (
   <SkewHero image={photos[0]} focus="60% 20%" height={620} bandWidth={50} giant="Faris" class="hh">
-    <p class="ds-kicker">{kicker}</p>
+    <p class="ds-kicker">{kickerParts.map((t) => (t === 'Netlify' ? <span class="hh__brand"><Icon name="netlify" size={14} class="hh__mark" />{t}</span> : t))}</p>
     <h1 class="hh__h1">{parts.map((p) => (p.mark ? <span class="ds-mark">{p.text}</span> : p.text))}</h1>
     <p class="hh__intro">{home.intro}</p>
     <div class="hh__actions">
@@ -57,7 +60,7 @@ const place = (e: EventEdition) => (e.location.isOnline ? 'Online' : e.location.
     <span class="hfb__band" aria-hidden="true"></span>
     <div class="ds-wrap hfb__text">
       <div class="hfb__col">
-        <p class="ds-kicker">{kicker}</p>
+        <p class="ds-kicker">{kickerParts.map((t) => (t === 'Netlify' ? <span class="hh__brand"><Icon name="netlify" size={14} class="hh__mark" />{t}</span> : t))}</p>
         <h1 class="hh__h1 hh__h1--xl">{parts.map((p) => (p.mark ? <span class="ds-mark">{p.text}</span> : p.text))}</h1>
         <p class="hh__intro">{home.intro}</p>
         <div class="hh__actions">
@@ -81,6 +84,8 @@ const place = (e: EventEdition) => (e.location.isOnline ? 'Online' : e.location.
   .hh__h1 { margin: 0; font-size: clamp(32px, 4.4vw, 52px); line-height: 1; letter-spacing: -0.04em; font-weight: 800; text-wrap: balance; }
   .hh__h1--xl { font-size: clamp(34px, 5vw, 60px); line-height: 0.98; }
   .hh__intro { margin: 0; font-size: clamp(16px, 1.6vw, 18px); line-height: 1.5; color: rgb(var(--text-muted)); max-width: 42ch; }
+  .hh__brand { white-space: nowrap; }
+  :global(.hh__mark) { margin-right: 0.35em; vertical-align: -0.15em; }
   .hh__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
   .hh__actions .ds-link { padding: 12px 2px; }
   :global(.hh .skh__text) { padding-top: 64px; }

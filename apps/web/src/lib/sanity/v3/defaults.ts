@@ -5,7 +5,7 @@
  */
 import type { Community, LabelledText, Profile, SpeakingFormat, TopicPillar, HomePage, SiteSettings } from './types';
 
-export const DEFAULT_NOW_LINE = 'Software engineer · speaker · ZurichJS co-founder';
+export const DEFAULT_NOW_LINE = 'Senior Software Engineer, Netlify · speaker · ZurichJS co-founder';
 
 /** The description is derived from the profile and stats (`personDescription`), so it has no default here. */
 export const DEFAULT_SITE: Omit<SiteSettings, 'metaDescription'> = {
@@ -27,7 +27,7 @@ export const DEFAULT_HOME: HomePage = {
   heroVariant: 'band',
   headline: 'I sit at the intersection of [product engineering], [monetization] and [technical leadership].',
   intro:
-    'Staff engineer, conference speaker, co-founder of ZurichJS. I build the product and the checkout behind it, lead the teams that ship them, and talk about what that actually looks like.',
+    'Senior software engineer at Netlify, conference speaker, co-founder of ZurichJS. I build the product and the checkout behind it, lead the teams that ship them, and talk about what that actually looks like.',
   primaryCta: { label: 'Invite me to speak', href: '/invite' },
   secondaryCta: { label: "Where I'll be next", href: '/events' },
   heroPhotos: [],
@@ -83,7 +83,7 @@ export const DEFAULT_PROFILE: Profile = {
   name: 'Faris Aziz',
   pronunciation: 'FAH-riss ah-ZEEZ',
   tagline: DEFAULT_NOW_LINE,
-  jobTitle: 'Staff Frontend Engineer',
+  jobTitle: 'Senior Software Engineer',
   travelBase: 'Geneva, Switzerland',
   replyTime: 'two working days',
   links: {
