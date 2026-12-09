@@ -29,6 +29,9 @@
   --c-green: 108 196 140;       /* #6CC48C — "hosted" role */
   --c-green-text: 33 118 70;    /* #217646 — green text on cream */
   --c-yellow-text: 143 106 0;   /* #8F6A00 — yellow-family text on cream */
+  /* Netlify's teal (their Facets palette), only for the Netlify mention in the home hero. */
+  --c-netlify: 50 230 226;      /* #32E6E2 — Facets Teal 200, on ink */
+  --c-netlify-text: 1 105 104;  /* #016968 — Facets Teal 700, ≥4.5:1 on cream */
 
   /* Semantic (dark = default) */
   --ground: var(--c-ink);
@@ -43,6 +46,7 @@
   --on-yellow: var(--c-ink);
   /* Kickers & small accent text: yellow on ink, blue on cream */
   --accent-text: var(--c-yellow);
+  --netlify-text: var(--c-netlify);
   /* The one invitation panel per page: cream on ink (inverts in light) */
   --panel: var(--c-cream);
   --panel-text: var(--c-ink);
@@ -138,6 +142,7 @@
   --text-muted: var(--c-cream-muted);
   --text-faint: 107 101 93;      /* #6B655D — ≥4.5:1 on cream */
   --accent-text: var(--c-blue-text);
+  --netlify-text: var(--c-netlify-text);
   --panel: var(--c-ink);
   --panel-text: var(--c-cream);
   --panel-muted: var(--c-muted);
