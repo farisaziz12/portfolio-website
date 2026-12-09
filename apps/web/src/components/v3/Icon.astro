@@ -2,7 +2,8 @@
 /**
  * The handful of glyphs the design uses (play, listen, external, arrow),
  * as inline SVG so they render identically everywhere and never as emoji.
- * `netlify` is the 2026 Netlify brand mark (monochrome, follows currentColor).
+ * `netlify` is Netlify's official monogram (netlify.com/press, 2026 brand). Per their
+ * usage rules it is only ever drawn in its light/dark variant colours (--netlify-mark).
  */
 interface Props {
   name: 'play' | 'listen' | 'external' | 'arrow' | 'written' | 'netlify';
@@ -14,7 +15,7 @@ const { name, size = 12, class: className, label } = Astro.props;
 const a11y: astroHTML.JSX.SVGAttributes = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' };
 ---
 
-<svg class:list={['icon', className]} width={size} height={size} viewBox={name === 'netlify' ? '0 0 144 144' : '0 0 24 24'} fill="currentColor" {...a11y}>
+<svg class:list={['icon', className]} width={size} height={size} viewBox={name === 'netlify' ? '0 0 365 361' : '0 0 24 24'} fill="currentColor" {...a11y}>
   {name === 'play' && <path d="M6 4.5v15l13-7.5z" />}
   {name === 'listen' && (
     <>
@@ -24,7 +25,14 @@ const a11y: astroHTML.JSX.SVGAttributes = label ? { role: 'img', 'aria-label': l
   )}
   {name === 'external' && <path d="M8 5h11v11h-2.5V9.3L6.8 19 5 17.2 14.7 7.5H8z" />}
   {name === 'arrow' && <path d="M4 10.75h12.2l-4.6-4.6L13.4 4.4 21 12l-7.6 7.6-1.8-1.75 4.6-4.6H4z" />}
-  {name === 'netlify' && <path d="M 58.175 73.598 l 61.094 18.566 c 2.063 0.633 3.333 0.316 4.603 -0.954 l 17.456 -17.296 c 1.587 -1.426 1.587 -3.966 0 -5.397 l -17.456 -17.296 c -1.27 -1.27 -2.54 -1.587 -4.603 -0.954 l -61.094 18.566 c -2.54 0.793 -2.54 3.966 0 4.76 Z M 47.225 81.851 l -0.16 33.005 c 0 3.333 0.633 5.076 2.22 6.663 l 19.519 19.675 c 1.587 1.587 3.49 1.587 4.92 0 l 16.819 -16.819 c 1.587 -1.587 1.587 -3.333 0 -4.92 l -39.195 -39.195 c -1.747 -1.747 -4.127 -0.793 -4.127 1.587 Z M 47.225 60.585 c -0.16 2.38 2.38 3.333 4.127 1.587 l 39.195 -39.195 c 1.587 -1.587 1.587 -3.49 0 -4.92 l -16.819 -16.979 c -1.426 -1.426 -3.333 -1.426 -4.92 0 l -19.519 19.675 c -1.587 1.587 -2.22 2.857 -2.22 4.92 l 0.16 34.912 Z M 22.946 90.417 c -1.587 1.587 -3.333 1.587 -4.92 0 l -16.819 -16.819 c -1.587 -1.426 -1.587 -3.333 0 -4.92 l 16.819 -16.819 c 1.587 -1.587 3.333 -1.587 4.92 0 l 16.819 16.819 c 1.587 1.587 1.587 3.49 0 4.92 l -16.819 16.819 Z" />}
+  {name === 'netlify' && (
+    <>
+      <path fill-rule="evenodd" d="M122.608 207.222V298.975C122.608 301.415 123.574 303.775 125.317 305.518L177.467 357.668C181.06 361.261 186.932 361.261 190.525 357.668L232.675 315.519C236.268 311.926 236.268 306.053 232.675 302.434L133.119 202.878C129.231 198.99 122.608 201.726 122.608 207.222Z" />
+      <path fill-rule="evenodd" d="M232.675 44.8449L190.525 2.69468C186.932 -0.898228 181.06 -0.898228 177.467 2.69468L125.317 54.846C123.574 56.5889 122.608 58.922 122.608 61.362V153.115C122.608 158.584 129.231 161.346 133.119 157.459L232.675 57.9031C236.268 54.3101 236.268 48.4385 232.675 44.8187V44.8449Z" />
+      <path fill-rule="evenodd" d="M307.482 126.543L151.056 174.243C145.238 176.012 145.238 184.243 151.056 186.013L307.482 233.713C310.726 234.705 314.319 233.82 316.706 231.407L361.483 186.629C365.076 183.036 365.076 177.165 361.483 173.545L316.706 128.767C314.292 126.354 310.753 125.469 307.482 126.462V126.515V126.543Z" />
+      <path fill-rule="evenodd" d="M48.6878 131.481L6.52195 173.647C2.91992 177.249 2.91992 183.089 6.52195 186.691L48.6883 228.857C52.2903 232.459 58.1302 232.459 61.7322 228.857L103.898 186.691C107.5 183.089 107.5 177.249 103.898 173.647L61.7317 131.481C58.1297 127.879 52.2899 127.879 48.6878 131.481Z" />
+    </>
+  )}
   {name === 'written' && <path d="M5 18 10 5h2l5 13h-2.3l-1.3-3.5H8.6L7.3 18zm4.3-5.4h3.4L11 8z" />}
 </svg>
 
