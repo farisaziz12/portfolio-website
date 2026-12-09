@@ -33,7 +33,7 @@ def slug(s): return {"_type": "slug", "current": s}
 
 docs += [
   {"_id": "siteSettings", "_type": "siteSettings", "siteTitle": "Faris Aziz", "siteUrl": "https://faziz-dev.com",
-   "nowLine": "Senior Software Engineer, Netlify · speaker · ZurichJS co-founder", "twitterHandle": "farisaziz12", "introEnabled": True},
+   "nowLine": "Senior Software Engineer at Netlify · speaker · ZurichJS co-founder", "twitterHandle": "farisaziz12", "introEnabled": True},
   {"_id": "speakerProfile", "_type": "speakerProfile", "name": "Faris Aziz", "pronunciation": "FAH-riss ah-ZEEZ",
    "travelBase": "Geneva, Switzerland", "bioUpdatedAt": "2026-09-01",
    "headshots": [dict(P[p[5]], _key=p[5], label=p[4], tag=p[5]) for p in PHOTOS]},

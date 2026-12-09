@@ -5,7 +5,7 @@
  */
 import type { Community, LabelledText, Profile, SpeakingFormat, TopicPillar, HomePage, SiteSettings } from './types';
 
-export const DEFAULT_NOW_LINE = 'Senior Software Engineer, Netlify · speaker · ZurichJS co-founder';
+export const DEFAULT_NOW_LINE = 'Senior Software Engineer at Netlify · speaker · ZurichJS co-founder';
 
 /** The description is derived from the profile and stats (`personDescription`), so it has no default here. */
 export const DEFAULT_SITE: Omit<SiteSettings, 'metaDescription'> = {
