@@ -18,7 +18,7 @@ export default defineType({
       name: 'tagline',
       title: 'Tagline',
       type: 'string',
-      description: 'Short tagline (e.g., "Staff Software Engineer & Conference Speaker")',
+      description: 'Short tagline (e.g., "Senior Software Engineer & Conference Speaker")',
     }),
     defineField({
       name: 'siteUrl',
@@ -72,7 +72,7 @@ export default defineType({
       name: 'nowLine',
       title: '"Now" line',
       type: 'string',
-      description: 'The one string that says what you do today. Kicker on home, nav meta, OG cards: "Software engineer · speaker · ZurichJS co-founder". Swap it on announcement day.',
+      description: 'The one string that says what you do today. Kicker on home, nav meta, OG cards: "Senior Software Engineer at Netlify · speaker · ZurichJS co-founder". The word Netlify becomes a linked badge in the home hero. Swap it on announcement day.',
     }),
     defineField({
       name: 'discoveryCallUrl',

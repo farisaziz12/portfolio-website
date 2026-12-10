@@ -27,7 +27,7 @@ export const DEFAULT_HOME: HomePage = {
   heroVariant: 'band',
   headline: 'I sit at the intersection of [product engineering], [monetization] and [technical leadership].',
   intro:
-    'Senior software engineer at Netlify, conference speaker, co-founder of ZurichJS. I build the product and the checkout behind it, lead the teams that ship them, and talk about what that actually looks like.',
+    'I build the product and the checkout behind it, lead the teams that ship them, and talk about what that actually looks like.',
   primaryCta: { label: 'Invite me to speak', href: '/invite' },
   secondaryCta: { label: "Where I'll be next", href: '/events' },
   heroPhotos: [],
