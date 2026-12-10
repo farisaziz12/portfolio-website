@@ -90,7 +90,7 @@ export default defineType({
       fields: [
         { name: 'greeting', title: 'Greeting', type: 'string', description: 'e.g., "Hey, I\'m"' },
         { name: 'name', title: 'Name', type: 'string' },
-        { name: 'role', title: 'Role', type: 'string', description: 'e.g., "Staff Software Engineer"' },
+        { name: 'role', title: 'Role', type: 'string', description: 'e.g., "Senior Software Engineer"' },
         { name: 'location', title: 'Location', type: 'string' },
         { name: 'bio', title: 'Bio', type: 'text', rows: 3 },
         {

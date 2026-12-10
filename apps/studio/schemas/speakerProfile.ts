@@ -37,10 +37,10 @@ export default defineType({
       title: 'Title line',
       type: 'string',
       group: 'identity',
-      description: 'Public one-liner: "Software engineer · speaker · ZurichJS co-founder".',
+      description: 'Public one-liner: "Senior Software Engineer at Netlify · speaker · ZurichJS co-founder".',
     }),
     defineField({ name: 'travelBase', title: 'Based in', type: 'string', group: 'identity', initialValue: 'Geneva, Switzerland', description: '"City, Country". The city shows in the footer and About kicker; both feed search results.' }),
-    defineField({ name: 'jobTitle', title: 'Job title', type: 'string', group: 'identity', initialValue: 'Staff Software Engineer', description: 'Shown to search engines as your job title (schema.org Person).' }),
+    defineField({ name: 'jobTitle', title: 'Job title', type: 'string', group: 'identity', initialValue: 'Senior Software Engineer', description: 'Shown to search engines as your job title (schema.org Person).' }),
     defineField({ name: 'replyTime', title: 'Reply time', type: 'string', group: 'identity', initialValue: 'two working days', description: 'Used in "I reply within …".' }),
     defineField({
       name: 'socialLinks',
