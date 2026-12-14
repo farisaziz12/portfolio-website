@@ -1,4 +1,4 @@
-# faziz-dev.com
+# farisaziz.com
 
 Faris Aziz's site: talks, events, workshops, writing and ways to get in touch. It also holds the Sanity Studio that
 feeds it and the Slidev decks it publishes.
